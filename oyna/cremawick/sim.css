@@ -62,3 +62,8 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .start-day{position:fixed;z-index:5;top:58px;left:max(8px,env(safe-area-inset-left));padding:12px 18px;min-height:44px;background:#355d48;color:#fff8e9;border:1px solid #c4d3b8;border-radius:10px;font-size:14px;font-weight:700;box-shadow:0 4px 15px #0003}
 .awaiting-day #bubbles,.awaiting-day .recipe-toggle,.awaiting-day #guide{visibility:hidden!important}
 @media(orientation:landscape) and (max-height:550px){.start-day{top:43px;padding:9px 14px;min-height:40px;font-size:12px}}
+
+/* iOS paints plain buttons blue; keep the café's own colours. */
+button{color:#3e4b3d;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.primary,.hint-button,.start-day,#playButton,.cupbar .primary,.product-action button:first-child{color:#fff8e9}
+.laptop-view .modal .close{color:#fff}
