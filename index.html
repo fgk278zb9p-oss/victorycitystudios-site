@@ -39,20 +39,47 @@ header a:not(.pill){display:flex;align-items:center;justify-content:center;min-w
 #foot{position:absolute;z-index:2;right:var(--pad);bottom:28px;font-size:15px;visibility:hidden;text-align:right}.last #foot{visibility:visible}
 
 #load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:26px;background:#0b0406;transition:opacity 1.2s .15s,visibility 1.2s .15s}#load.ok{opacity:0;visibility:hidden}#load p{font-size:17px;color:#e9d9c2}#load div{width:240px;height:2px;background:#3a2326;overflow:hidden}#pb{display:block;height:100%;background:#e8bd6a;scale:0 1;transform-origin:0 0;transition:scale .4s}
-#gate{display:none;position:fixed;inset:0;z-index:30;place-content:center;justify-items:start;gap:16px;padding:32px var(--pad);background:radial-gradient(ellipse 120% 60% at 50% 0,#5c0a1f,#12050a 75%)}#gate h1{font-size:34px}.gate #gate{display:grid}.gate #load,.gate #stage,.gate header,.gate #len{display:none}#gate a{font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:.2em}
+.gate #gate{display:grid}.gate #load,.gate #stage,.gate header,.gate #len{display:none}
 @media(max-width:800px){.t{bottom:84px;width:auto;right:var(--pad);gap:8px;padding-right:60px}.t h1,.t h2{font-size:clamp(28px,8.6vw,44px)}.t:last-child{bottom:58px;padding-right:0}
 #pick{top:auto;bottom:18px;left:0;right:0;translate:none;border-radius:0;background:none;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--pad) - 12px)}#pick::-webkit-scrollbar{display:none}#pick button{flex:none}
 #nx{bottom:92px;width:48px;height:48px;padding:0;border-radius:50%}#nt{display:none}.last #pick{visibility:hidden}#foot{left:var(--pad);right:auto;bottom:18px;text-align:left}}
 @media(max-width:640px){header{gap:4px}header a:not(.pill){font-size:15px}header .pill{min-height:44px;padding:0 16px;font-size:15px}}
 @media(orientation:landscape) and (max-height:560px){#pick{display:none}.t,.t:last-child{bottom:22px;right:auto;width:50vw;padding:0;gap:6px}.t h1,.t h2{font-size:clamp(26px,4.4vw,38px)}#nx{bottom:22px;width:auto;height:auto;padding:0 20px;border-radius:23px}#nt{display:inline}#foot{left:auto;right:var(--pad)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.st a{color:inherit;text-decoration:underline;text-underline-offset:.25em;pointer-events:auto}.gl2{display:flex;flex-wrap:wrap;gap:0 24px;justify-content:flex-start}.gl2 a,#foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;pointer-events:auto}#foot a{margin-left:14px}</style>
+.st a{color:inherit;text-decoration:underline;text-underline-offset:.25em;pointer-events:auto}#foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;pointer-events:auto}#foot a{margin-left:14px}
+#gate{display:none;padding:14px var(--pad) max(40px,env(safe-area-inset-bottom));background:#2a0711 radial-gradient(ellipse 140% 620px at 50% 0,#7a1029,transparent)}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:64px}#glang{width:44px;height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.4);color:#fff;font:600 15px Onest,system-ui,sans-serif}
+#gate h1{font-size:clamp(38px,11.4vw,72px)}.gi{font-size:19px;margin-top:16px;max-width:24em}#gn{margin-top:20px;color:#ffe3b0}
+#gate section{display:grid;gap:76px;margin-top:60px}#gate article{display:grid;justify-items:start;align-content:start;gap:10px}#gate h2{font-size:clamp(27px,7.6vw,38px)}.gs{font-weight:600;color:#f0c987}#gate .pill{margin-top:10px}
+.fr{position:relative;width:100%;margin-bottom:18px;padding:11px;background:linear-gradient(145deg,#f7dc9c,#a86f26 28%,#e9bf6c 50%,#7d4c14 76%,#d9a950);box-shadow:0 26px 40px -12px rgba(0,0,0,.7),0 4px 8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,240,200,.5),inset 0 0 0 8px rgba(70,36,6,.28)}
+.fr::before{content:"";position:absolute;z-index:-0;left:50%;top:-34px;width:88px;height:7px;translate:-50%;border-radius:4px;background:linear-gradient(#ffe7b0,#b27a2e);box-shadow:0 10px 34px 12px rgba(255,205,120,.4)}
+.fr img{display:block;width:100%;height:auto;aspect-ratio:1;background:#12050a;box-shadow:0 0 0 2px #4a2607}
+.ge{display:grid;justify-items:start;gap:10px;margin-top:92px}.ge>a:not(.pill){display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:.2em}#gt{margin-top:26px;max-width:24em}
+.gl2{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;font-size:15px}.gl2 a{display:inline-flex;align-items:center;min-height:44px}
+.gate #gate{display:block}
+@media(min-width:680px){#gate section{grid-template-columns:1fr 1fr;gap:84px 44px}#gate{padding-inline:max(5vw,calc(50vw - 520px))}}
+@supports(animation-timeline:view()){.fr{overflow:visible}.fr img{animation:isik linear both;animation-timeline:view();animation-range:entry 10% cover 42%}@keyframes isik{from{filter:brightness(.35) saturate(.7)}to{filter:none}}}
+@media (prefers-reduced-motion:reduce){.fr img{animation:none!important}}
+</style>
 <noscript><style>#stage{position:static!important;height:auto!important;padding:110px 0 40px}.t{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 var(--pad) 48px}#pick,#nx,#gl{display:none!important}</style></noscript>
 </head>
 <body class="loading">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vcs" viewBox="-184 -72 472 360"><path d="M-184 -72A462.744 462.744 0 0 0 -12 288V102A114 114 0 0 1 102 -12H288V-72H102A174 174 0 0 0 -72 102V125.943A402.744 402.744 0 0 1 -124 -72ZM102 0V60A42 42 0 0 0 60 102V186A42 42 0 0 0 102 228V288A102 102 0 0 1 0 186V102A102 102 0 0 1 102 0ZM201 0H288V60H201A27 27 0 0 0 201 114H201A87 87 0 0 1 201 288H114V228H201A27 27 0 0 0 201 174H201A87 87 0 0 1 201 0Z"/></symbol></svg>
 <div id="load"><svg width="120" height="92" fill="#e8bd6a" aria-hidden="true"><use href="#vcs"/></svg><p><span data-en="Lighting the museum">Müzenin ışıkları yakılıyor</span> %<span id="pc">0</span></p><div><i id="pb"></i></div></div>
-<div id="gate"><svg width="96" height="74" fill="#ff1448" aria-hidden="true"><use href="#vcs"/></svg><h1>Victory City Studios</h1><p id="gt" data-en="This 3D museum is made for computers. Open the same link on your computer to walk in.">Bu 3D müze bilgisayar için yapıldı. Gezmek için aynı bağlantıyı bilgisayarında aç.</p><p id="gn" hidden data-en="Your browser couldn't open the 3D view. Try an up-to-date Chrome, Edge or Safari.">Tarayıcın 3D görüntüyü açamadı. Güncel bir Chrome, Edge veya Safari ile dene.</p><a href="mailto:contact@victorycitistudios.com">contact@victorycitistudios.com</a><p class="gl2"><a href="https://apps.apple.com/app/id6838953052" data-en="Oil Baron on the App Store">Oil Baron, App Store'da</a><a href="/privacy.html" data-en="Privacy policy">Gizlilik politikası</a></p></div>
+<div id="gate"><div class="gh"><svg width="72" height="56" fill="#fff" role="img" aria-label="Victory City Studios"><use href="#vcs"/></svg><button id="glang" aria-label="Switch to English">EN</button></div>
+<h1>Victory City Studios</h1><p class="gi" data-en="We make games and apps for iPhone and iPad.">iPhone ve iPad için oyun ve uygulama yapıyoruz.</p>
+<p id="gn" hidden data-en="Your browser couldn't open the 3D view. Try an up-to-date Chrome, Edge or Safari.">Tarayıcın 3D görüntüyü açamadı. Güncel bir Chrome, Edge veya Safari ile dene.</p>
+<section>
+<article><div class="fr"><img src="/eserler/oil-baron.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"></div><h2>Oil Baron</h2><p data-en="Tap, pump oil and grow your empire.">Tıkla, petrolü çıkar, imparatorluğunu büyüt.</p><a class="pill" href="https://apps.apple.com/app/id6838953052" data-en="Get it on the App Store">App Store'dan indir</a></article>
+<article><div class="fr"><img src="/eserler/deserted-island.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"></div><h2>Deserted Island</h2><p data-en="The 1750s. Your ship sank off an empty island. Hunt, craft, survive.">1750'ler. Gemin ıssız bir adada battı. Avlan, üret, hayatta kal.</p><p class="gs" data-en="Game, coming soon">Oyun, çok yakında</p></article>
+<article><div class="fr"><img src="/eserler/cremawick.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"></div><h2>Cremawick</h2><p data-en="Run your own coffee shop and look after your equipment.">Kendi kahve dükkânını işlet, ekipmanına iyi bak.</p><p class="gs" data-en="Game, coming soon">Oyun, çok yakında</p></article>
+<article><div class="fr"><img src="/eserler/pixel-shop.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"></div><h2>Pixel Shop</h2><p data-en="Open a store that sells computers and consoles.">Bilgisayar ve konsol satan kendi mağazanı aç.</p><p class="gs" data-en="Game">Oyun</p></article>
+<article><div class="fr"><img src="/eserler/elcuid.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"></div><h2>Elcuid</h2><p data-en="Learn Arabic from A1 to C1: words, morphology and grammar.">A1'den C1'e Arapça öğren: kelime, sarf ve nahiv.</p><p class="gs" data-en="App, coming soon">Uygulama, çok yakında</p></article>
+<article><div class="fr"><img src="/eserler/elvoce.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"></div><h2>Elvoce</h2><p data-en="Learn English and Italian. Choose a British or American accent.">İngilizce ve İtalyanca öğren. İngiliz ya da Amerikan aksanını seç.</p><p class="gs" data-en="App, coming soon">Uygulama, çok yakında</p></article>
+</section>
+<div class="ge"><h2 data-en="Contact us">Bize yaz</h2><p data-en="Send us your comment, suggestion or complaint.">Yorumunu, önerini ya da şikâyetini gönder.</p><a class="pill" href="mailto:contact@victorycitistudios.com" data-en="Send an email">E-posta gönder</a><a href="mailto:contact@victorycitistudios.com">contact@victorycitistudios.com</a>
+<p id="gt" data-en="Open this address on your computer to walk through our 3D museum.">3D müzemizi gezmek için bu adresi bilgisayarında aç.</p>
+<p class="gl2"><a href="/privacy.html" data-en="Privacy policy">Gizlilik politikası</a><span data-en="This is an ERS work">Bu bir ERS eseridir</span></p></div></div>
 <header><a id="home" href="#top" aria-label="Victory City Studios"><svg width="54" height="42" fill="#fff"><use href="#vcs"/></svg></a><a id="nav" href="#top" data-en="Works">Eserler</a><a class="pill" id="n8" href="#top" data-en="Contact us">Bize yaz</a><button id="lang" aria-label="Switch to English">EN</button></header>
 <main id="stage"><canvas id="gl" aria-hidden="true"></canvas>
 <div id="texts"><div class="t"><h1>Victory City Studios</h1><p data-en="We make games and apps for iPhone and iPad.">iPhone ve iPad için oyun ve uygulama yapıyoruz.</p></div>
@@ -90,7 +117,7 @@ $('lang').onclick=()=>setL(lang==='tr'?'en':'tr');
 $('copy').onclick=async()=>{const b=$('copy');let ok=true;try{await navigator.clipboard.writeText('contact@victorycitistudios.com')}catch{ok=false;const r=document.createRange();r.selectNodeContents($('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
  b.textContent=ok?(lang==='tr'?'Kopyalandı':'Copied'):(lang==='tr'?'Kopyalanamadı, adres seçildi':'Not copied, address selected');setTimeout(()=>b.textContent=b.dataset[lang],2000)};
 setAct(-1);label();try{if(localStorage.getItem('vcs-lang')==='en')setL('en')}catch{}
-if(!gl||!HF){document.body.classList.add('gate');$('gt').hidden=!coarse;$('gn').hidden=coarse}else{
+if(!gl||!HF){document.body.classList.add('gate');$('glang').onclick=()=>{$('lang').click();for(const p of['textContent','ariaLabel'])$('glang')[p]=$('lang')[p]};for(const p of['textContent','ariaLabel'])$('glang')[p]=$('lang')[p];$('gt').hidden=!coarse;$('gn').hidden=coarse}else{
 gl.getExtension('OES_texture_float_linear');
 
 // ---------- salonun geometrisi
