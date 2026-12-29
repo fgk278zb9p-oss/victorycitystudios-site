@@ -29,7 +29,7 @@ const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 /* ---------- Dil ----------
    Kaynak dil Türkçe. EN'de karşılığı olan her metin İngilizcede onunla gösterilir. {0}, {1}: değişken yerleri. */
 const EN={
- 'Eserler':'Works','Aktivasyon':'Check-in','Ana sayfa':'Home','Onaylar':'Approvals','Ayarlar':'Settings','Bize yaz':'Contact us','Hesap':'Account','Ana menü':'Main menu','Geri':'Back',
+ 'Eserler':'Works','Aktivasyon':'Check-in','Ana sayfa':'Home','Onaylar':'Approvals','Ayarlar':'Settings','Apple ile giriş tamamlanamadı. Biraz sonra tekrar dene.':'Sign in with Apple could not be completed. Try again in a moment.','Bize yaz':'Contact us','Hesap':'Account','Ana menü':'Main menu','Geri':'Back',
  'Çalışanlar':'Staff','Kullanıcılar':'Users','Eser bağlantıları':'Work links','Kullanım koşulları':'Terms of Use','Gizlilik metni':'Privacy Notice',
  'Çok yakında':'Coming soon','İndir':'Get','Petrol imparatorluğunu kur':'Build your oil empire','Bilgisayar mağazanı büyüt':'Grow your computer store','Arapça öğren':'Learn Arabic','İngilizce ve İtalyanca öğren':'Learn English and Italian','Kahve dükkânını işlet':'Run your coffee shop','Issız adada hayatta kal':'Survive on a desert island',
  /* vardiya */
@@ -85,6 +85,24 @@ const cap=window.Capacitor;
 const isNative=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
 const native=(m,o)=>cap.nativePromise('VCSNative',m,o||{});
 let appleOn=false;
+let appleRaw='';
+async function appleHazirla(){   /* pencere tıklama anında açılabilsin diye her şey önceden hazırlanır */
+ appleRaw=crypto.randomUUID()+crypto.randomUUID();
+ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(appleRaw));
+ AppleID.auth.init({clientId:'com.victorycitystudios.vcs.web',scope:'name email',redirectURI:location.origin+'/',usePopup:true,nonce:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')});
+}
+async function appleWeb(){
+ const nonce=appleRaw;
+ try{
+  const r=await AppleID.auth.signIn(),n=r.user&&r.user.name||{};
+  return {token:r.authorization.id_token,nonce,name:[n.firstName,n.lastName].filter(Boolean).join(' '),code:''};
+ }catch(e){throw /popup_closed|cancel/i.test(e&&e.error||'')?{code:'canceled'}:e}
+ finally{appleHazirla().catch(()=>{})}
+}
+if(!isNative&&location.protocol==='https:'){
+ const b=document.createElement('script');b.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';b.async=true;
+ b.onload=()=>appleHazirla().then(()=>{appleOn=true;render()}).catch(()=>{});document.head.append(b);
+}
 if(isNative)native('info').then(r=>{appleOn=!!(r&&r.apple);render()}).catch(()=>{});
 
 /* ---------- Görünüm ---------- */
@@ -365,14 +383,14 @@ async function opened(u,name){
  else{half=u;$('rName').value=name||'';render();go('hesap');scrollTop()}
 }
 async function appleSheet(){
- let r;try{r=await native('apple')}catch(e){throw e&&e.code==='canceled'?{say:''}:say('Bir sorun oldu. Biraz sonra tekrar dene.')}
+ let r;try{r=await (isNative?native('apple'):appleWeb())}catch(e){throw e&&e.code==='canceled'?{say:''}:say('Bir sorun oldu. Biraz sonra tekrar dene.')}
  return {cred:F.appleCredential(r.token,r.nonce),name:r.name||'',code:r.code||''};
 }
 $('appleBtn').addEventListener('click',()=>run($('appleBtn'),$('apErr'),()=>during(async()=>{
  const a=await appleSheet();let c;
  try{c=await F.signInWithCredential(auth,a.cred)}catch(e){
   if(/account-exists/.test(e&&e.code||'')){pendingApple=true;mode(true)}
-  throw e}
+  throw /invalid-credential/.test(e&&e.code||'')?say('Apple ile giriş tamamlanamadı. Biraz sonra tekrar dene.'):e}
  await opened(c.user,a.name);
 })));
 $('logForm').addEventListener('submit',e=>{e.preventDefault();run($('logBtn'),$('lErr'),()=>during(async()=>{
