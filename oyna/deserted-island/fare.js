@@ -1,0 +1,6 @@
+/* Bilgisayar: ekrana tıklayınca fare kilitlenir, fareyle bakılır; sol tık eşyayı kullanır. */
+(()=>{const cv=document.getElementById('c'),O=()=>window.__oyun,oyunda=()=>O()&&O().mode=='play',kilit=()=>document.pointerLockElement==cv;let son=0;
+addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.target!=cv||!oyunda()||O().koy)return;if(kilit()){e.stopImmediatePropagation();e.preventDefault();if(e.button==0)O().useTool();return}if(performance.now()-son>1300){e.stopImmediatePropagation();const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}},true);
+addEventListener('mousemove',e=>{if(!kilit()||!oyunda())return;const S=O().S,h=O().ev('OPT.hiz')||1;S.yaw-=e.movementX*.0022*h;S.pitch=Math.max(-1.4,Math.min(1.4,S.pitch-e.movementY*.0022*h))});
+addEventListener('wheel',e=>{if(!kilit()||!oyunda())return;const y=O().S.yan;if(!y)return;const S=O().S,SL=O().ev('SOL'),l=y.filter(t=>t&&!SL.includes(t));if(!l.length)return;let i=l.indexOf(S.tool);i=(i+(e.deltaY>0?1:-1)+l.length)%l.length;O().ev('sec')(l[i])},{passive:true});
+document.addEventListener('pointerlockchange',()=>{if(!kilit())son=performance.now()});setInterval(()=>{if(kilit()&&(!oyunda()||O().koy))document.exitPointerLock()},120)})();
