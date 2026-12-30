@@ -1,7 +1,7 @@
 'use strict';
 {
 /* ---------- Ayarlanacak bilgiler ---------- */
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 const INTRO_MS=(()=>{try{if(sessionStorage.getItem('vcs-acilis'))return 0;sessionStorage.setItem('vcs-acilis','1')}catch(e){}return 2000})();               /* açılıştaki logo süresi */
 const MIN_AGE=15;                  /* hesap açma yaşı */
 const POLL_MS=10000;               /* vardiyaları kaç ms'de bir yenile */
@@ -22,6 +22,7 @@ const WORKS=[
  {id:'elvoce',name:'Elvoce',desc:'İngilizce ve İtalyanca öğren'},
  {id:'cremawick',name:'Cremawick',desc:'Kahve dükkânını işlet'}
 ];
+const KIOSK_EMAIL='contact@victorycitistudios.com';   /* işyerindeki QR ekranı; kurallardakiyle aynı olmalı */
 const FIREBASE_CONFIG={apiKey:'AIzaSyA-5MM0OHr2seYhJK6W_2TaYavdP7_8jBo',authDomain:'vcs-app-268a5.firebaseapp.com',projectId:'vcs-app-268a5',storageBucket:'vcs-app-268a5.firebasestorage.app',messagingSenderId:'338984107942',appId:'1:338984107942:web:578b038e65afa397cd9967'};
 
 const $=id=>document.getElementById(id);
@@ -35,13 +36,15 @@ const EN={
  'Eserler':'Works','Aktivasyon':'Check-in','Ana sayfa':'Home','Onaylar':'Approvals','Ayarlar':'Settings','Apple ile giriş tamamlanamadı. Biraz sonra tekrar dene.':'Sign in with Apple could not be completed. Try again in a moment.','Bize yaz':'Contact us','Hesap':'Account','Ana menü':'Main menu','Geri':'Back',
  'Çalışanlar':'Staff','Kullanıcılar':'Users','Eser bağlantıları':'Work links','Kullanım koşulları':'Terms of Use','Gizlilik metni':'Privacy Notice',
  'Çok yakında':'Coming soon','Tüm eserler tek uygulamada':'All our works in one app','İndir':'Get','Petrol imparatorluğunu kur':'Build your oil empire','Bilgisayar mağazanı büyüt':'Grow your computer store','Arapça öğren':'Learn Arabic','İngilizce ve İtalyanca öğren':'Learn English and Italian','Kahve dükkânını işlet':'Run your coffee shop','Issız adada hayatta kal':'Survive on a desert island',
+ /* QR */
+ 'Vardiya kodu':'Shift code','Vardiya girişi ve çıkışı':'Shift check-in and check-out','Girişte ve çıkışta bu kodu telefonunun kamerasıyla okut.':'Scan this code with your phone camera when you arrive and when you leave.','Önce giriş yap, sonra QR kodu yeniden okut.':'Log in first, then scan the QR code again.','Önce e-postanı doğrula, sonra QR kodu yeniden okut.':'Verify your email first, then scan the QR code again.','Bu hesap çalışan listesinde değil. Yöneticiye haber ver.':'This account is not on the staff list. Tell the administrator.','Vardiyan az önce başladı. Çıkarken QR kodu yeniden okut.':'Your shift has just started. Scan the QR code again when you leave.','Vardiyan az önce bitti.':'Your shift has just ended.','Bitirme isteğin yöneticide bekliyor.':'Your request to end is waiting for the administrator.','Çıkışın kaydedildi. İyi dinlenmeler.':'You are checked out. Have a good rest.','Girişin kaydedildi. Kolay gelsin.':'You are checked in. Have a good shift.','Kodun süresi dolmuş olabilir. QR kodu yeniden okut. Yine olmazsa telefonunun saatini otomatiğe al.':'The code may have expired. Scan the QR code again. If it still fails, set your phone time to automatic.','Kod hazırlanamadı. Bu cihazın saatini otomatiğe al.':'The code could not be prepared. Set this device time to automatic.','Beklemek istemezsen isteği geri al ve QR kodu okut.':'If you do not want to wait, withdraw the request and scan the QR code.','Çıkarken işyerindeki QR kodu yeniden okut.':'Scan the QR code at the workplace again when you leave.','İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.':'When you arrive at work, scan the QR code on the screen with your phone camera.','Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.':'Your location is sent only once, when you scan the QR code.','Giriş konumu':'Check-in location','Çıkış konumu':'Check-out location',
  /* vardiya */
- 'Hazır mısın?':'Ready?','İşe geldiğinde vardiyanı başlat.':'Start your shift when you arrive at work.','Son isteğin reddedildi. Yeniden gönderebilirsin.':'Your last request was declined. You can send it again.','Son vardiyan {0} sürdü.':'Your last shift was {0}.',
- 'Konumun yalnızca düğmeye bastığında, bir kez gönderilir.':'Your location is sent only once, when you tap the button.','Vardiyayı başlat':'Start shift',
- 'Onay bekleniyor':'Waiting for approval','İsteğin {0} saatinde yöneticiye gitti.':'Your request was sent to the administrator at {0}.','Süren şimdiden sayılıyor. Onaylanınca vardiyan başlar.':'Your time is already counting. Your shift starts when it is approved.','İsteği geri al':'Cancel request',
- 'Vardiyadasın':'You are on shift','Başlangıç: {0}':'Started: {0}','Bitirme isteğin reddedildi, vardiyan sürüyor.':'Your request to end was declined. Your shift continues.','Bitirince konumun bir kez daha yöneticiye gider.':'When you end it, your location is sent to the administrator once more.','Vardiyayı bitir':'End shift',
- 'Bitiş onayı bekleniyor':'Waiting to end','Bitirme isteğin {0} saatinde gitti.':'Your request to end was sent at {0}.','Süren durdu. Yönetici onaylayınca vardiyan kapanır.':'Your time has stopped. The shift closes when the administrator approves.','Gönderildi':'Sent','Konum alınıyor…':'Getting location…',
- 'Konum izni kapalı. Tarayıcının adres çubuğundaki simgeden bu siteye konum izni ver, sonra tekrar dene.':'Location access is off. Allow location for this site from the icon in your browser\'s address bar, then try again.','Konumun bulunamadı. Açık bir yere geçip tekrar dene.':'Your location could not be found. Move to an open area and try again.','İstek gönderilemedi. Cihazının saati otomatik ayarda mı ve hesabın çalışan listesinde mi, kontrol et.':'The request could not be sent. Check that your device sets its time automatically and that your account is on the staff list.',
+ 'Hazır mısın?':'Ready?','Son vardiyan {0} sürdü.':'Your last shift was {0}.',
+ 
+ 'Onay bekleniyor':'Waiting for approval','İsteğin {0} saatinde yöneticiye gitti.':'Your request was sent to the administrator at {0}.','İsteği geri al':'Cancel request',
+ 'Vardiyadasın':'You are on shift','Başlangıç: {0}':'Started: {0}','Vardiyayı bitir':'End shift',
+ 'Bitiş onayı bekleniyor':'Waiting to end','Bitirme isteğin {0} saatinde gitti.':'Your request to end was sent at {0}.','Süren durdu. Yönetici onaylayınca vardiyan kapanır.':'Your time has stopped. The shift closes when the administrator approves.','Konum alınıyor…':'Getting location…',
+ 'Konum izni kapalı. Tarayıcının adres çubuğundaki simgeden bu siteye konum izni ver, sonra tekrar dene.':'Location access is off. Allow location for this site from the icon in your browser\'s address bar, then try again.','Konumun bulunamadı. Açık bir yere geçip tekrar dene.':'Your location could not be found. Move to an open area and try again.',
  '{0} sa {1} dk':'{0} h {1} min','{0} dk':'{0} min',
  /* yönetici */
  '{0} kişi vardiyada':'{0} on shift','Vardiyada kimse yok':'No one is on shift','Başlangıç onayını bekliyor':'Waiting for start approval','{0} saatinde başladı':'Started at {0}','Bitiş onayını bekliyor':'Waiting for end approval','Son vardiya: {0}':'Last shift: {0}','Vardiyada değil':'Not on shift','Bitir':'End','Emin misin?':'Sure?',
@@ -146,7 +149,10 @@ let staff=[],profs=[],shifts=[],mine=null,adminErr='',netErr='';
 let pendingApple=false;
 const verified=()=>!!(auth.currentUser&&auth.currentUser.emailVerified);
 const isAdmin=()=>!!acct&&verified()&&ADMIN_EMAILS.includes(acct.email);
-const onStaff=()=>!!acct&&!isAdmin()&&isStaff&&verified();
+/* QR ekranı yalnız bilgisayarda, sitede; telefonda ve uygulamada bu hesap da normal görünür */
+const deskMq=matchMedia('(hover:hover) and (pointer:fine)');
+const isKiosk=()=>!isNative&&deskMq.matches&&!!acct&&verified()&&acct.email===KIOSK_EMAIL;
+const onStaff=()=>!!acct&&!isAdmin()&&!isKiosk()&&isStaff&&verified();
 const roleName=()=>isAdmin()?'Yönetici':onStaff()?'Çalışan':'Kullanıcı';
 const hasApple=u=>!!u&&(u.providerData||[]).some(p=>p.providerId==='apple.com');
 const hasPw=u=>!!u&&(u.providerData||[]).some(p=>p.providerId==='password');
@@ -222,11 +228,12 @@ const avatar=(name,k,photo,bg)=>`<div class="av" aria-hidden="true"${bg?` style=
 const COLORS=['#ffd452','#9fe3c4','#ffb5a6','#b9c9ff','#ffc98f','#d9c1ff'];
 const colorOf=s=>COLORS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const ICON={
+ qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
  eserler:'M5 4h5v6H5zM14 4h5v10h-5zM5 14h5v6H5zM14 18h5v2h-5z',vardiya:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2',
  ayarlar:'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',ana:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',onaylar:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.200l2.800 2.800L16 9.500'};
-const LABEL={eserler:'Eserler',vardiya:'Aktivasyon',ayarlar:'Ayarlar',ana:'Ana sayfa',onaylar:'Onaylar'};
+const LABEL={qr:'Vardiya kodu',eserler:'Eserler',vardiya:'Aktivasyon',ayarlar:'Ayarlar',ana:'Ana sayfa',onaylar:'Onaylar'};
 const SUB=['hesap','calisanlar','kullanicilar','baglantilar','kosullar','gizlilik'];
-const tabsNow=()=>isAdmin()?['ana','onaylar','eserler','ayarlar']:onStaff()?['eserler','vardiya','ayarlar']:['eserler','ayarlar'];
+const tabsNow=()=>isKiosk()?['qr']:isAdmin()?['ana',...(waiting().length?['onaylar']:[]),'eserler','ayarlar']:onStaff()?['eserler','vardiya','ayarlar']:['eserler','ayarlar'];
 const waiting=()=>shifts.filter(s=>s.state==='start'||s.state==='end').sort((a,b)=>(a.endAt||a.startAt)-(b.endAt||b.startAt));
 const active=s=>s.state==='on'||s.state==='end';
 const nameOf=s=>{const m=staff.find(x=>x.email===s.email);return m&&m.name||s.name||s.email};
@@ -235,6 +242,7 @@ const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;return true}return false
 
 let view='eserler',backTo='ayarlar',tabKey='';
 function render(){
+ root.dataset.kiosk=isKiosk()?'1':'';
  const u=auth.currentUser,ids=tabsNow(),tab=SUB.includes(view)?'ayarlar':view,n=isAdmin()?waiting().length:0;
  /* sekmeler */
  if(tabKey!==ids.join()+lang){
@@ -269,13 +277,13 @@ function render(){
  tick();sunPos();
 }
 function renderShift(){
- const s=mine,st=s?s.state:'';let t,d,sm,go,undo=false,off=false;
- if(st==='start'){t='Onay bekleniyor';d=T('İsteğin {0} saatinde yöneticiye gitti.',hm(s.startAt));sm='Süren şimdiden sayılıyor. Onaylanınca vardiyan başlar.';go='Gönderildi';undo=off=true}
- else if(st==='on'){t='Vardiyadasın';d=T('Başlangıç: {0}',hm(s.startAt));sm=s.endRejected?'Bitirme isteğin reddedildi, vardiyan sürüyor.':'Bitirince konumun bir kez daha yöneticiye gider.';go='Vardiyayı bitir'}
- else if(st==='end'){t='Bitiş onayı bekleniyor';d=T('Bitirme isteğin {0} saatinde gitti.',hm(s.endAt));sm='Süren durdu. Yönetici onaylayınca vardiyan kapanır.';go='Gönderildi';off=true}
- else{t='Hazır mısın?';d=st==='rejected'?T('Son isteğin reddedildi. Yeniden gönderebilirsin.'):st==='done'?T('Son vardiyan {0} sürdü.',durTxt(worked(s))):T('İşe geldiğinde vardiyanı başlat.');sm='Konumun yalnızca düğmeye bastığında, bir kez gönderilir.';go='Vardiyayı başlat'}
+ const s=mine,st=s?s.state:'';let t,d,sm,undo=false;
+ if(st==='start'){t='Onay bekleniyor';d=T('İsteğin {0} saatinde yöneticiye gitti.',hm(s.startAt));sm='Beklemek istemezsen isteği geri al ve QR kodu okut.';undo=true}
+ else if(st==='on'){t='Vardiyadasın';d=T('Başlangıç: {0}',hm(s.startAt));sm='Çıkarken işyerindeki QR kodu yeniden okut.'}
+ else if(st==='end'){t='Bitiş onayı bekleniyor';d=T('Bitirme isteğin {0} saatinde gitti.',hm(s.endAt));sm='Süren durdu. Yönetici onaylayınca vardiyan kapanır.'}
+ else{t='Hazır mısın?';d=st==='done'?T('Son vardiyan {0} sürdü.',durTxt(worked(s))):T('İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.');sm='Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.'}
+ if(sending)sm='Konum alınıyor…';
  $('shT').textContent=T(t);$('shD').textContent=d;$('shS').textContent=T(sm);
- if(!sending){$('shGo').textContent=T(go);$('shGo').hidden=off}
  $('shUndo').hidden=!undo;
  $('shClock').hidden=!(st==='start'||active(s||{}));
  if(netErr&&!$('shE').textContent)$('shE').textContent=netErr;else if(!netErr&&$('shE')._net)$('shE').textContent='';
@@ -292,10 +300,12 @@ function renderAdmin(){
  $('anaT').textContent=on?T('{0} kişi vardiyada',on):T('Vardiyada kimse yok');
  put($('team'),rows.length?rows.map(({m,s})=>{
   const a=s&&active(s),st=s?s.state:'',nm=m.name||s&&s.name||m.email;
-  const note=st==='start'?T('Başlangıç onayını bekliyor'):st==='on'?T('{0} saatinde başladı',hm(s.startAt)):st==='end'?T('Bitiş onayını bekliyor'):st==='done'?T('Son vardiya: {0}',durTxt(worked(s))):T('Vardiyada değil');
-  return `<li>${avatar(nm,m.email,null,colorOf(m.email))}<div class="tx"><h2>${esc(nm)}</h2><p class="small">${esc(note)}</p></div>${a?`<span class="tm" data-tm="${esc(s.id)}"></span>${st==='on'?`<span class="dot" aria-hidden="true"></span><button type="button" class="btn w sm" data-end="${esc(s.id)}">${T('Bitir')}</button>`:''}`:''}</li>`}).join(''):`<li><p>${T('Henüz çalışan yok. Ayarlar > Çalışanlar bölümünden ekleyebilirsin.')}</p></li>`);
+  const note=st==='start'?T('Başlangıç onayını bekliyor'):st==='on'?T('{0} saatinde başladı',hm(s.startAt)):st==='end'?T('Bitiş onayını bekliyor'):st==='done'?T('Son vardiya: {0}',hm(s.startAt)+' – '+hm(s.endAt)+' ('+durTxt(worked(s))+')'):T('Vardiyada değil');
+  const pin=(l,k)=>l&&typeof l.lat==='number'&&typeof l.lng==='number'?`<a class="pin" href="https://maps.apple.com/?ll=${l.lat},${l.lng}&amp;q=${encodeURIComponent(nm)}" target="_blank" rel="noopener">${T(k)}</a>`:'',pins=s?pin(s.startLoc,'Giriş konumu')+pin(s.endLoc,'Çıkış konumu'):'';
+  return `<li>${avatar(nm,m.email,null,colorOf(m.email))}<div class="tx"><h2>${esc(nm)}</h2><p class="small">${esc(note)}</p>${pins}</div>${a?`<span class="tm" data-tm="${esc(s.id)}"></span>${st==='on'?`<span class="dot" aria-hidden="true"></span><button type="button" class="btn w sm" data-end="${esc(s.id)}">${T('Bitir')}</button>`:''}`:''}</li>`}).join(''):`<li><p>${T('Henüz çalışan yok. Ayarlar > Çalışanlar bölümünden ekleyebilirsin.')}</p></li>`);
  /* onaylar */
  const w=waiting();
+ if(view==='onaylar'&&!w.length)go('ana');
  if(put($('reqs'),w.length?w.map(s=>{
   const end=s.state==='end',l=(end?s.endLoc:s.startLoc)||{},nm=nameOf(s),ok=typeof l.lat==='number'&&typeof l.lng==='number';
   const q=ok?`https://maps.apple.com/?ll=${l.lat},${l.lng}&q=${encodeURIComponent(nm)}`:'';
@@ -330,18 +340,59 @@ async function where(){
  });
  return {lat:+r.lat.toFixed(5),lng:+r.lng.toFixed(5),acc:Math.round(r.acc||0)};
 }
-$('shGo').addEventListener('click',()=>{
- const at=Date.now(),end=mine&&mine.state==='on',b=$('shGo');
- run(b,$('shE'),async()=>{
-  sending=true;b.textContent=T('Konum alınıyor…');
-  try{
-   const l=await where();
-   if(end){await F.updateDoc(D('shifts',uid),{state:'end',endAt:at,endLoc:l,endRejected:F.deleteField()});mine={...mine,state:'end',endAt:at}}
-   else{const d={name:acct.name.slice(0,40),email:acct.email,state:'start',startAt:at,startLoc:l};await F.setDoc(D('shifts',uid),d);mine=d}
-  }catch(e){throw e&&/permission-denied/.test(e.code||'')?say('İstek gönderilemedi. Cihazının saati otomatik ayarda mı ve hesabın çalışan listesinde mi, kontrol et.'):e}
-  finally{sending=false}
- }).then(()=>{render();poll()});
-});
+/* QR okutma: ekrandaki kod siteyi #v=… ile açar. İlk okutma vardiyayı başlatır, sonraki bitirir. */
+const SCAN=/^#v=([a-z0-9]{8}\.[a-z0-9]{12})$/,AGAIN=120000;
+let scan=null;
+function takeScan(){const m=SCAN.exec(location.hash);if(!m)return false;scan=m[1];history.replaceState(null,'','#eserler');return true}
+let toastT=0;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},7000)}
+async function useScan(){
+ if(!scan||sending)return;
+ const qr=scan;scan=null;
+ if(isKiosk())return;
+ if(!acct){go('hesap');return toast(T('Önce giriş yap, sonra QR kodu yeniden okut.'))}
+ if(!verified()){go('hesap');return toast(T('Önce e-postanı doğrula, sonra QR kodu yeniden okut.'))}
+ if(!onStaff())return toast(T('Bu hesap çalışan listesinde değil. Yöneticiye haber ver.'));
+ go('vardiya');sending=true;$('shE').textContent='';render();
+ try{
+  const at=Date.now(),r=await F.getDoc(D('shifts',uid)),s=r.exists()?r.data():null;mine=s;
+  if(s&&s.state==='on'&&at-s.startAt<AGAIN)throw say('Vardiyan az önce başladı. Çıkarken QR kodu yeniden okut.');
+  if(s&&s.state==='done'&&at-s.endAt<AGAIN)throw say('Vardiyan az önce bitti.');
+  if(s&&s.state==='end')throw say('Bitirme isteğin yöneticide bekliyor.');
+  const l=await where();
+  if(s&&s.state==='on'){await F.updateDoc(D('shifts',uid),{state:'done',endAt:at,endLoc:l,qr,endRejected:F.deleteField()});mine={...s,state:'done',endAt:at};toast(T('Çıkışın kaydedildi. İyi dinlenmeler.'))}
+  else{const d={name:acct.name.slice(0,40),email:acct.email,state:'on',startAt:at,startLoc:l,qr};await F.setDoc(D('shifts',uid),d);mine=d;toast(T('Girişin kaydedildi. Kolay gelsin.'))}
+ }catch(e){$('shE').textContent=e&&typeof e.say==='string'?e.say:/permission-denied/.test(e&&e.code||'')?T('Kodun süresi dolmuş olabilir. QR kodu yeniden okut. Yine olmazsa telefonunun saatini otomatiğe al.'):fbErr(e)}
+ finally{sending=false}
+ render();poll();
+}
+
+/* ---------- Vardiya: işyerindeki QR ekranı ---------- */
+const QR_MS=40000,QR_URL='https://victorycitistudios.com/#v=';
+let qrAt=0,qrCode='',qrBusy=false,awake=null;
+const rnd=n=>{let o='';while(o.length<n)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<252&&o.length<n)o+='abcdefghijklmnopqrstuvwxyz0123456789'[b%36];return o};
+const screenId=()=>{let v=store.get('vcs-ekran','');if(!/^[a-z0-9]{8}$/.test(v)){v=rnd(8);store.set('vcs-ekran',v)}return v};
+function drawQr(text){
+ const m=VCSQR(text),n=m.length+8;let d='';
+ m.forEach((r,y)=>r.forEach((on,x)=>{if(on)d+=`M${x+4} ${y+4}h1v1h-1z`}));
+ $('qrBox').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${esc(T('Vardiya kodu'))}"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`;
+}
+async function kiosk(force){
+ if(!isKiosk()||document.visibilityState!=='visible')return;
+ if(!awake&&navigator.wakeLock){awake=1;navigator.wakeLock.request('screen').then(w=>{awake=w;w.addEventListener('release',()=>{awake=null})}).catch(()=>{awake=null})}
+ const now=Date.now();
+ if(qrAt&&now-qrAt>QR_MS*2){$('qrBox').innerHTML='';$('qrBox').classList.add('busy')}   /* eskimiş kod ekranda kalmasın */
+ if(qrBusy||(!force&&qrAt&&now-qrAt<QR_MS))return;
+ qrBusy=true;const id=screenId(),code=rnd(12);
+ try{
+  await F.setDoc(D('qr',id),{code,prev:qrCode,at:Date.now()});
+  if(isKiosk()){qrCode=code;qrAt=Date.now();drawQr(QR_URL+id+'.'+code);$('qrBox').classList.remove('busy');$('qrE').textContent=''}
+ }catch(e){$('qrE').textContent=/permission-denied/.test(e&&e.code||'')?T('Kod hazırlanamadı. Bu cihazın saatini otomatiğe al.'):fbErr(e)}
+ setTimeout(()=>{qrBusy=false},4000);
+}
+setInterval(kiosk,1000);
+document.addEventListener('visibilitychange',()=>kiosk());
+$('qrOut').addEventListener('click',()=>sure($('qrOut'),()=>$('logout').click()));
 $('shUndo').addEventListener('click',()=>run($('shUndo'),$('shE'),async()=>{
  const r=await F.getDoc(D('shifts',uid));            /* bu arada onaylanmışsa silme */
  if(r.exists()&&r.data().state!=='start'){mine=r.data();return}
@@ -357,7 +408,7 @@ async function decide(id,btn,yes){
    const s=r.data();let f;
    if(s.state==='start')f=yes?{state:'on'}:{state:'rejected',startLoc:X()};
    else if(s.state==='end')f=yes?{state:'done',startLoc:X(),endLoc:X(),endRejected:X()}:{state:'on',endAt:X(),endLoc:X(),endRejected:true};
-   else if(s.state==='on'&&yes==='force')f={state:'done',endAt:Date.now(),startLoc:X(),endLoc:X(),endRejected:X()};
+   else if(s.state==='on'&&yes==='force')f={state:'done',endAt:Date.now(),endLoc:X(),endRejected:X()};
    else return;
    await F.updateDoc(D('shifts',id),f);adminErr='';
   }catch(e){adminErr=fbErr(e);render();throw e}
@@ -377,8 +428,8 @@ $('team').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if
 function mode(login){$('logForm').hidden=!login;$('regForm').hidden=login;$('tabLog').setAttribute('aria-pressed',login);$('tabReg').setAttribute('aria-pressed',!login)}
 $('tabLog').addEventListener('click',()=>mode(true));$('tabReg').addEventListener('click',()=>mode(false));
 function clearForms(){['logForm','regForm'].forEach(f=>$(f).reset());document.querySelectorAll('#v-hesap .err').forEach(x=>{x.textContent=''});$('verMsg').textContent='';$('delBox').hidden=true;$('delPass').value=''}
-function entered(){clearForms();store.set('vcs-last-id',acct.email);renderWorks();render();if(isAdmin())loadPeople();poll();go(isAdmin()?'ana':onStaff()?'vardiya':verified()?'eserler':'hesap')}
-function signedOut(){acct=uid=mine=half=null;isStaff=pendingApple=false;staff=[];profs=[];shifts=[];adminErr=netErr='';clearForms();$('lUser').value=store.get('vcs-last-id','')||'';mode(true);render()}
+function entered(){clearForms();store.set('vcs-last-id',acct.email);renderWorks();render();if(isAdmin())loadPeople();poll();kiosk(true);go(isKiosk()?'qr':isAdmin()?'ana':onStaff()?'vardiya':verified()?'eserler':'hesap')}
+function signedOut(){acct=uid=mine=half=null;qrAt=0;qrCode='';$('qrBox').innerHTML='';isStaff=pendingApple=false;staff=[];profs=[];shifts=[];adminErr=netErr='';clearForms();$('lUser').value=store.get('vcs-last-id','')||'';mode(true);render()}
 /* Bir giriş işlemi: bu sırada onAuthStateChanged araya girmesin */
 async function during(fn){flow=true;try{return await fn()}finally{flow=false}}
 async function opened(u,name){
@@ -513,7 +564,8 @@ seg('langSeg',v=>{if(v===lang)return;lang=v;store.set('vcs-lang',v);document.que
 const scrollTop=()=>{$('scr').scrollTop=0};
 function go(v){if(location.hash==='#'+v)route();else location.hash=v}
 function route(){
- let v=location.hash.slice(1);const ok=tabsNow().concat(SUB);
+ if(takeScan()){useScan();return}
+ let v=location.hash.slice(1);const ok=isKiosk()?['qr']:tabsNow().concat(SUB);
  if(!ok.includes(v)||(['calisanlar','kullanicilar','baglantilar'].includes(v)&&!isAdmin()))v=tabsNow()[0];
  if(v!==view){
   if(['kosullar','gizlilik'].includes(v))backTo=['hesap'].includes(view)?view:'ayarlar';
@@ -532,7 +584,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 /* ---------- Açılış ---------- */
 $('setVer').textContent=APP_VERSION;if(!matchMedia('(pointer:coarse)').matches)document.querySelector('[for=phCam]').hidden=true;
 applyLang();applyLook();renderWorks();mode(true);$('lUser').value=store.get('vcs-last-id','')||'';
-if(!['ayarlar','hesap','kosullar','gizlilik'].includes(location.hash.slice(1)))history.replaceState(null,'','#eserler');route();loadLinks();
+takeScan();if(!['ayarlar','hesap','kosullar','gizlilik'].includes(location.hash.slice(1)))history.replaceState(null,'','#eserler');route();loadLinks();
 if(!INTRO_MS)$('intro').remove();else setTimeout(()=>{const i=$('intro');i.classList.add('out');setTimeout(()=>{i.remove();applyLook()},460)},INTRO_MS);
 
 let first=true;
@@ -545,6 +597,6 @@ F.onAuthStateChanged(auth,async u=>{
   if(ok===false&&!acct&&!half){half=u;$('rName').value=u.displayName||''}
   if(ok){if(isAdmin())loadPeople();poll();if(first&&view==='eserler'&&isAdmin())go('ana')}
  }else if(acct||half)signedOut();
- first=false;route();
+ first=false;route();kiosk();useScan();
 });
 }
