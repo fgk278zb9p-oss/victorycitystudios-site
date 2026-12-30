@@ -16,3 +16,4 @@
  #city{height:44vh}
 }
 @media(min-width:820px) and (max-width:1000px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1001px){#live:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}#live:has(>:nth-child(3):last-child) .work{height:300px}#live:has(>:nth-child(3):last-child) .work>img{width:112px;height:112px;border-radius:27px;right:26px;top:30px}#live:has(>:nth-child(3):last-child) .work h2{font-size:25px}#live:has(>:nth-child(3):last-child) .work p{font-size:15px}#live:has(>:nth-child(3):last-child) .work .cap{left:22px;right:18px}}

@@ -14,10 +14,11 @@ const WORKS=[
   art:'<rect width="350" height="250" fill="#ffb928"/><circle cx="264" cy="84" r="88" fill="#ffd566"/><path d="M0 192c70-34 120-22 180-8s110 10 170-14v80H0z" fill="#d9731a"/><path d="M128 188l30-122h12l30 122h-9l-8-32h-38l-8 32zm20-46h32l-5-22h-22zm8-34h16l-6-26h-4z" fill="#6b3410"/><path d="M0 214c90-22 200-4 350-22v58H0z" fill="#8f430f"/>'},
  {id:'pixelshop',name:'Pixel Shop',desc:'Bilgisayar mağazanı büyüt',url:'https://apps.apple.com/app/id6851882480',
   art:'<rect width="350" height="250" fill="#2f6df6"/><circle cx="264" cy="84" r="96" fill="#4f86ff"/><path d="M26 74h150v20H26zM26 126h150v12H26z" fill="#1c4bc0"/><path d="M36 38h34v36H36zM82 48h24v26H82zM118 32h44v42h-44zM40 100h52v26H40zM106 104h22v22h-22zM140 98h28v28h-28z" fill="#7ff0d0"/><path d="M0 176h350v74H0z" fill="#1a43ad"/>'},
+ {id:'deserted',name:'Deserted Island',desc:'Issız adada hayatta kal',url:'https://apps.apple.com/app/id6852605950',
+  art:'<rect width="350" height="250" fill="#ff9a5c"/><rect width="350" height="70" fill="#f47c57"/><circle cx="264" cy="84" r="92" fill="#ffc27d"/><path d="M0 150h350v100H0z" fill="#1f7a86"/><path d="M214 158h100v5H214zM228 170h72v5h-72zM20 162h46v4H20z" fill="#ffc27d" opacity=".7"/><path d="M10 192c36-34 84-44 128-32 30 8 48 20 66 34z" fill="#f2d59a"/><path d="M98 164c2-34 8-62 22-88l8 4c-12 26-17 52-18 84z" fill="#6b3f1f"/><path d="M124 78c-22-16-46-14-62 6 20-6 40-4 62-6zM124 78c-10-26-32-36-56-28 22 4 40 12 56 28zM124 78c6-26 28-38 54-30-22 4-40 12-54 30zM124 78c24-12 48-6 60 16-18-10-38-12-60-16zM124 78c14 8 22 24 18 44-6-16-12-30-18-44z" fill="#1d6b4a"/><path d="M0 184c70-10 200 8 350-8v74H0z" fill="#12505f"/>'},
  {id:'elcuid',name:'Elcuid',desc:'Arapça öğren'},
  {id:'elvoce',name:'Elvoce',desc:'İngilizce ve İtalyanca öğren'},
- {id:'cremawick',name:'Cremawick',desc:'Kahve dükkânını işlet'},
- {id:'deserted',name:'Deserted Island',desc:'Issız adada hayatta kal'}
+ {id:'cremawick',name:'Cremawick',desc:'Kahve dükkânını işlet'}
 ];
 const FIREBASE_CONFIG={apiKey:'AIzaSyA-5MM0OHr2seYhJK6W_2TaYavdP7_8jBo',authDomain:'vcs-app-268a5.firebaseapp.com',projectId:'vcs-app-268a5',storageBucket:'vcs-app-268a5.firebasestorage.app',messagingSenderId:'338984107942',appId:'1:338984107942:web:578b038e65afa397cd9967'};
 
