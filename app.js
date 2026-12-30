@@ -10,6 +10,8 @@ const ADMIN_EMAILS=['selcukekrem1907@icloud.com'];   /* firebase/firestore.rules
    art: karttaki çizim (yalnız yayındakilerde görünür) */
 const ART_DEFAULT='<rect width="350" height="250" fill="#5b4fc7"/><circle cx="264" cy="82" r="96" fill="#7a6ee6"/><path d="M0 190c90-30 210 10 350-24v84H0z" fill="#3d329b"/>';
 const WORKS=[
+ {id:'vcs',name:'VCS',desc:'Tüm eserler tek uygulamada',url:'https://apps.apple.com/app/id6848907354',
+  art:'<rect width="350" height="250" fill="#e8344f"/><circle cx="264" cy="84" r="94" fill="#ff6b78"/><path d="M0 196V120h34v-22h40v40h26V78h46v62h30v-34h38v44h34v-26h40v36h62v36z" fill="#a81536"/><path d="M112 92h9v11h-9zM128 92h9v11h-9zM112 114h9v11h-9zM46 112h8v10h-8zM60 128h8v10h-8zM186 120h8v10h-8zM200 136h8v10h-8z" fill="#ffd566"/><path d="M0 176c100-14 230 8 350-10v84H0z" fill="#7a0c28"/>'},
  {id:'oilbaron',name:'Oil Baron',desc:'Petrol imparatorluğunu kur',url:'https://apps.apple.com/app/id6838953052',
   art:'<rect width="350" height="250" fill="#ffb928"/><circle cx="264" cy="84" r="88" fill="#ffd566"/><path d="M0 192c70-34 120-22 180-8s110 10 170-14v80H0z" fill="#d9731a"/><path d="M128 188l30-122h12l30 122h-9l-8-32h-38l-8 32zm20-46h32l-5-22h-22zm8-34h16l-6-26h-4z" fill="#6b3410"/><path d="M0 214c90-22 200-4 350-22v58H0z" fill="#8f430f"/>'},
  {id:'pixelshop',name:'Pixel Shop',desc:'Bilgisayar mağazanı büyüt',url:'https://apps.apple.com/app/id6851882480',
@@ -32,7 +34,7 @@ const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const EN={
  'Eserler':'Works','Aktivasyon':'Check-in','Ana sayfa':'Home','Onaylar':'Approvals','Ayarlar':'Settings','Apple ile giriş tamamlanamadı. Biraz sonra tekrar dene.':'Sign in with Apple could not be completed. Try again in a moment.','Bize yaz':'Contact us','Hesap':'Account','Ana menü':'Main menu','Geri':'Back',
  'Çalışanlar':'Staff','Kullanıcılar':'Users','Eser bağlantıları':'Work links','Kullanım koşulları':'Terms of Use','Gizlilik metni':'Privacy Notice',
- 'Çok yakında':'Coming soon','İndir':'Get','Petrol imparatorluğunu kur':'Build your oil empire','Bilgisayar mağazanı büyüt':'Grow your computer store','Arapça öğren':'Learn Arabic','İngilizce ve İtalyanca öğren':'Learn English and Italian','Kahve dükkânını işlet':'Run your coffee shop','Issız adada hayatta kal':'Survive on a desert island',
+ 'Çok yakında':'Coming soon','Tüm eserler tek uygulamada':'All our works in one app','İndir':'Get','Petrol imparatorluğunu kur':'Build your oil empire','Bilgisayar mağazanı büyüt':'Grow your computer store','Arapça öğren':'Learn Arabic','İngilizce ve İtalyanca öğren':'Learn English and Italian','Kahve dükkânını işlet':'Run your coffee shop','Issız adada hayatta kal':'Survive on a desert island',
  /* vardiya */
  'Hazır mısın?':'Ready?','İşe geldiğinde vardiyanı başlat.':'Start your shift when you arrive at work.','Son isteğin reddedildi. Yeniden gönderebilirsin.':'Your last request was declined. You can send it again.','Son vardiyan {0} sürdü.':'Your last shift was {0}.',
  'Konumun yalnızca düğmeye bastığında, bir kez gönderilir.':'Your location is sent only once, when you tap the button.','Vardiyayı başlat':'Start shift',
@@ -494,10 +496,10 @@ $('staffForm').addEventListener('submit',e=>{e.preventDefault();run($('sBtn'),$(
  await F.setDoc(D('staff',v),{name:n,added:Date.now()});$('staffForm').reset();await loadPeople();
 })});
 $('staffList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)sure(b,()=>run(b,$('sErr'),async()=>{await F.deleteDoc(D('staff',b.dataset.rm));await loadPeople()}))});
-function renderLinks(){$('kErr').textContent=$('kMsg').textContent='';$('linkList').innerHTML=WORKS.map(w=>`<label for="k-${w.id}">${esc(w.name)}<input id="k-${w.id}" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://apps.apple.com/…" value="${esc(urlOf(w))}"></label>`).join('')}
+function renderLinks(){$('kErr').textContent=$('kMsg').textContent='';$('linkList').innerHTML=WORKS.filter(w=>w.id!=='vcs').map(w=>`<label for="k-${w.id}">${esc(w.name)}<input id="k-${w.id}" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://apps.apple.com/…" value="${esc(urlOf(w))}"></label>`).join('')}
 $('linkForm').addEventListener('submit',e=>{e.preventDefault();$('kMsg').textContent='';run($('kBtn'),$('kErr'),async()=>{
  const n={};
- for(const w of WORKS){const v=$('k-'+w.id).value.trim();if(v&&!goodUrl(v))throw say('{0}: bağlantı https://apps.apple.com/ ile başlamalı.',w.name);if(v)n[w.id]=v}
+ for(const w of WORKS.filter(w=>w.id!=='vcs')){const v=$('k-'+w.id).value.trim();if(v&&!goodUrl(v))throw say('{0}: bağlantı https://apps.apple.com/ ile başlamalı.',w.name);if(v)n[w.id]=v}
  await F.setDoc(D('config','links'),n);links=n;store.set('vcs-links',n);renderWorks();renderLinks();$('kMsg').textContent=T('Kaydedildi.');
 })});
 
