@@ -37,6 +37,7 @@ const EN={
  'Çalışanlar':'Staff','Kullanıcılar':'Users','Eser bağlantıları':'Work links','Kullanım koşulları':'Terms of Use','Gizlilik metni':'Privacy Notice',
  'Çok yakında':'Coming soon','Tüm eserler tek uygulamada':'All our works in one app','İndir':'Get','Petrol imparatorluğunu kur':'Build your oil empire','Bilgisayar mağazanı büyüt':'Grow your computer store','Arapça öğren':'Learn Arabic','İngilizce ve İtalyanca öğren':'Learn English and Italian','Kahve dükkânını işlet':'Run your coffee shop','Issız adada hayatta kal':'Survive on a desert island',
  /* QR */
+ 'QR kodu okut':'Scan QR code','Bu, işyerindeki vardiya kodu değil.':'This is not the shift code at your workplace.','Kamera izni kapalı. iPhone Ayarlar > VCS > Kamera bölümünden aç, sonra tekrar dene.':'Camera access is off. Turn it on in iPhone Settings > VCS > Camera, then try again.','İşe geldiğinde ekrandaki QR kodu okut.':'Scan the QR code on the screen when you arrive at work.',
  'Vardiya kodu':'Shift code','Vardiya girişi ve çıkışı':'Shift check-in and check-out','Girişte ve çıkışta bu kodu telefonunun kamerasıyla okut.':'Scan this code with your phone camera when you arrive and when you leave.','Önce giriş yap, sonra QR kodu yeniden okut.':'Log in first, then scan the QR code again.','Önce e-postanı doğrula, sonra QR kodu yeniden okut.':'Verify your email first, then scan the QR code again.','Bu hesap çalışan listesinde değil. Yöneticiye haber ver.':'This account is not on the staff list. Tell the administrator.','Vardiyan az önce başladı. Çıkarken QR kodu yeniden okut.':'Your shift has just started. Scan the QR code again when you leave.','Vardiyan az önce bitti.':'Your shift has just ended.','Bitirme isteğin yöneticide bekliyor.':'Your request to end is waiting for the administrator.','Çıkışın kaydedildi. İyi dinlenmeler.':'You are checked out. Have a good rest.','Girişin kaydedildi. Kolay gelsin.':'You are checked in. Have a good shift.','Kodun süresi dolmuş olabilir. QR kodu yeniden okut. Yine olmazsa telefonunun saatini otomatiğe al.':'The code may have expired. Scan the QR code again. If it still fails, set your phone time to automatic.','Kod hazırlanamadı. Bu cihazın saatini otomatiğe al.':'The code could not be prepared. Set this device time to automatic.','Beklemek istemezsen isteği geri al ve QR kodu okut.':'If you do not want to wait, withdraw the request and scan the QR code.','Çıkarken işyerindeki QR kodu yeniden okut.':'Scan the QR code at the workplace again when you leave.','İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.':'When you arrive at work, scan the QR code on the screen with your phone camera.','Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.':'Your location is sent only once, when you scan the QR code.','Giriş konumu':'Check-in location','Çıkış konumu':'Check-out location',
  /* vardiya */
  'Hazır mısın?':'Ready?','Son vardiyan {0} sürdü.':'Your last shift was {0}.',
@@ -281,10 +282,10 @@ function renderShift(){
  if(st==='start'){t='Onay bekleniyor';d=T('İsteğin {0} saatinde yöneticiye gitti.',hm(s.startAt));sm='Beklemek istemezsen isteği geri al ve QR kodu okut.';undo=true}
  else if(st==='on'){t='Vardiyadasın';d=T('Başlangıç: {0}',hm(s.startAt));sm='Çıkarken işyerindeki QR kodu yeniden okut.'}
  else if(st==='end'){t='Bitiş onayı bekleniyor';d=T('Bitirme isteğin {0} saatinde gitti.',hm(s.endAt));sm='Süren durdu. Yönetici onaylayınca vardiyan kapanır.'}
- else{t='Hazır mısın?';d=st==='done'?T('Son vardiyan {0} sürdü.',durTxt(worked(s))):T('İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.');sm='Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.'}
+ else{t='Hazır mısın?';d=st==='done'?T('Son vardiyan {0} sürdü.',durTxt(worked(s))):T(isNative?'İşe geldiğinde ekrandaki QR kodu okut.':'İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.');sm='Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.'}
  if(sending)sm='Konum alınıyor…';
  $('shT').textContent=T(t);$('shD').textContent=d;$('shS').textContent=T(sm);
- $('shUndo').hidden=!undo;
+ $('shUndo').hidden=!undo;$('shScan').hidden=!isNative||sending||st==='end';
  $('shClock').hidden=!(st==='start'||active(s||{}));
  if(netErr&&!$('shE').textContent)$('shE').textContent=netErr;else if(!netErr&&$('shE')._net)$('shE').textContent='';
  $('shE')._net=!!netErr;
@@ -366,6 +367,14 @@ async function useScan(){
  finally{sending=false}
  render();poll();
 }
+
+/* Uygulamada kod iPhone'un kendi kamerasıyla uygulama içinden okunur */
+$('shScan').addEventListener('click',()=>run($('shScan'),$('shE'),async()=>{
+ let r;try{r=await native('scan',{title:T('QR kodu okut'),close:T('Vazgeç')})}catch(e){if(e&&e.code==='canceled')return;throw say(e&&e.code==='denied'?'Kamera izni kapalı. iPhone Ayarlar > VCS > Kamera bölümünden aç, sonra tekrar dene.':'Bir sorun oldu. Biraz sonra tekrar dene.')}
+ const t=String(r&&r.text||''),m=t.startsWith(QR_URL)&&SCAN.exec(t.slice(QR_URL.length-3));
+ if(!m)throw say('Bu, işyerindeki vardiya kodu değil.');
+ scan=m[1];useScan();
+}));
 
 /* ---------- Vardiya: işyerindeki QR ekranı ---------- */
 const QR_MS=40000,QR_URL='https://victorycitistudios.com/#v=';
