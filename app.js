@@ -1,23 +1,17 @@
 'use strict';
 {
 /* ---------- Ayarlanacak bilgiler ---------- */
-const APP_VERSION='1.2';
+const APP_VERSION='1.3';
 const INTRO_MS=(()=>{try{if(sessionStorage.getItem('vcs-acilis'))return 0;sessionStorage.setItem('vcs-acilis','1')}catch(e){}return 2000})();               /* açılıştaki logo süresi */
 const MIN_AGE=15;                  /* hesap açma yaşı */
 const POLL_MS=10000;               /* vardiyaları kaç ms'de bir yenile */
 const ADMIN_EMAILS=['selcukekrem1907@icloud.com'];   /* firebase/firestore.rules ile aynı olmalı */
-/* Eserler. url varsa yayında, yoksa "Çok yakında". Uygulamadaki "Eser bağlantıları" ekranı buradaki url'nin yerine geçer.
-   art: karttaki çizim (yalnız yayındakilerde görünür) */
-const ART_DEFAULT='<rect width="350" height="250" fill="#5b4fc7"/><circle cx="264" cy="82" r="96" fill="#7a6ee6"/><path d="M0 190c90-30 210 10 350-24v84H0z" fill="#3d329b"/>';
+/* Eserler. url varsa yayında, yoksa "Çok yakında". Uygulamadaki "Eser bağlantıları" ekranı buradaki url'nin yerine geçer. */
 const WORKS=[
- {id:'vcs',name:'VCS',desc:'Tüm eserler tek uygulamada',url:'https://apps.apple.com/app/id6848907354',
-  art:'<rect width="350" height="250" fill="#e8344f"/><circle cx="264" cy="84" r="94" fill="#ff6b78"/><path d="M0 196V120h34v-22h40v40h26V78h46v62h30v-34h38v44h34v-26h40v36h62v36z" fill="#a81536"/><path d="M112 92h9v11h-9zM128 92h9v11h-9zM112 114h9v11h-9zM46 112h8v10h-8zM60 128h8v10h-8zM186 120h8v10h-8zM200 136h8v10h-8z" fill="#ffd566"/><path d="M0 176c100-14 230 8 350-10v84H0z" fill="#7a0c28"/>'},
- {id:'oilbaron',name:'Oil Baron',desc:'Petrol imparatorluğunu kur',url:'https://apps.apple.com/app/id6838953052',
-  art:'<rect width="350" height="250" fill="#ffb928"/><circle cx="264" cy="84" r="88" fill="#ffd566"/><path d="M0 192c70-34 120-22 180-8s110 10 170-14v80H0z" fill="#d9731a"/><path d="M128 188l30-122h12l30 122h-9l-8-32h-38l-8 32zm20-46h32l-5-22h-22zm8-34h16l-6-26h-4z" fill="#6b3410"/><path d="M0 214c90-22 200-4 350-22v58H0z" fill="#8f430f"/>'},
- {id:'pixelshop',name:'Pixel Shop',desc:'Bilgisayar mağazanı büyüt',url:'https://apps.apple.com/app/id6851882480',
-  art:'<rect width="350" height="250" fill="#2f6df6"/><circle cx="264" cy="84" r="96" fill="#4f86ff"/><path d="M26 74h150v20H26zM26 126h150v12H26z" fill="#1c4bc0"/><path d="M36 38h34v36H36zM82 48h24v26H82zM118 32h44v42h-44zM40 100h52v26H40zM106 104h22v22h-22zM140 98h28v28h-28z" fill="#7ff0d0"/><path d="M0 176h350v74H0z" fill="#1a43ad"/>'},
- {id:'deserted',name:'Deserted Island',desc:'Issız adada hayatta kal',url:'https://apps.apple.com/app/id6852605950',
-  art:'<rect width="350" height="250" fill="#ff9a5c"/><rect width="350" height="70" fill="#f47c57"/><circle cx="264" cy="84" r="92" fill="#ffc27d"/><path d="M0 150h350v100H0z" fill="#1f7a86"/><path d="M214 158h100v5H214zM228 170h72v5h-72zM20 162h46v4H20z" fill="#ffc27d" opacity=".7"/><path d="M10 192c36-34 84-44 128-32 30 8 48 20 66 34z" fill="#f2d59a"/><path d="M98 164c2-34 8-62 22-88l8 4c-12 26-17 52-18 84z" fill="#6b3f1f"/><path d="M124 78c-22-16-46-14-62 6 20-6 40-4 62-6zM124 78c-10-26-32-36-56-28 22 4 40 12 56 28zM124 78c6-26 28-38 54-30-22 4-40 12-54 30zM124 78c24-12 48-6 60 16-18-10-38-12-60-16zM124 78c14 8 22 24 18 44-6-16-12-30-18-44z" fill="#1d6b4a"/><path d="M0 184c70-10 200 8 350-8v74H0z" fill="#12505f"/>'},
+ {id:'oilbaron',name:'Oil Baron',desc:'Petrol imparatorluğunu kur',url:'https://apps.apple.com/app/id6838953052'},
+ {id:'pixelshop',name:'Pixel Shop',desc:'Bilgisayar mağazanı büyüt',url:'https://apps.apple.com/app/id6851882480'},
+ {id:'deserted',name:'Deserted Island',desc:'Issız adada hayatta kal',url:'https://apps.apple.com/app/id6852605950'},
+ {id:'vcs',name:'VCS',desc:'Tüm eserler tek uygulamada',url:'https://apps.apple.com/app/id6848907354'},
  {id:'elcuid',name:'Elcuid',desc:'Arapça öğren'},
  {id:'elvoce',name:'Elvoce',desc:'İngilizce ve İtalyanca öğren'},
  {id:'cremawick',name:'Cremawick',desc:'Kahve dükkânını işlet'}
@@ -25,65 +19,34 @@ const WORKS=[
 const KIOSK_EMAIL='contact@victorycitistudios.com';   /* işyerindeki QR ekranı; kurallardakiyle aynı olmalı */
 const FIREBASE_CONFIG={apiKey:'AIzaSyA-5MM0OHr2seYhJK6W_2TaYavdP7_8jBo',authDomain:'vcs-app-268a5.firebaseapp.com',projectId:'vcs-app-268a5',storageBucket:'vcs-app-268a5.firebasestorage.app',messagingSenderId:'338984107942',appId:'1:338984107942:web:578b038e65afa397cd9967'};
 
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),root=document.documentElement;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 /* ---------- Dil ----------
-   Kaynak dil Türkçe. EN'de karşılığı olan her metin İngilizcede onunla gösterilir. {0}, {1}: değişken yerleri. */
-const EN={
- 'Eserler':'Works','Aktivasyon':'Check-in','Ana sayfa':'Home','Onaylar':'Approvals','Ayarlar':'Settings','Apple ile giriş tamamlanamadı. Biraz sonra tekrar dene.':'Sign in with Apple could not be completed. Try again in a moment.','Bize yaz':'Contact us','Hesap':'Account','Ana menü':'Main menu','Geri':'Back',
- 'Çalışanlar':'Staff','Kullanıcılar':'Users','Eser bağlantıları':'Work links','Kullanım koşulları':'Terms of Use','Gizlilik metni':'Privacy Notice',
- 'Çok yakında':'Coming soon','Tüm eserler tek uygulamada':'All our works in one app','İndir':'Get','Petrol imparatorluğunu kur':'Build your oil empire','Bilgisayar mağazanı büyüt':'Grow your computer store','Arapça öğren':'Learn Arabic','İngilizce ve İtalyanca öğren':'Learn English and Italian','Kahve dükkânını işlet':'Run your coffee shop','Issız adada hayatta kal':'Survive on a desert island',
- /* QR */
- 'QR kodu okut':'Scan QR code','Bu, işyerindeki vardiya kodu değil.':'This is not the shift code at your workplace.','Kamera izni kapalı. iPhone Ayarlar > VCS > Kamera bölümünden aç, sonra tekrar dene.':'Camera access is off. Turn it on in iPhone Settings > VCS > Camera, then try again.','İşe geldiğinde ekrandaki QR kodu okut.':'Scan the QR code on the screen when you arrive at work.',
- 'Vardiya kodu':'Shift code','Vardiya girişi ve çıkışı':'Shift check-in and check-out','Girişte ve çıkışta bu kodu telefonunun kamerasıyla okut.':'Scan this code with your phone camera when you arrive and when you leave.','Önce giriş yap, sonra QR kodu yeniden okut.':'Log in first, then scan the QR code again.','Önce e-postanı doğrula, sonra QR kodu yeniden okut.':'Verify your email first, then scan the QR code again.','Bu hesap çalışan listesinde değil. Yöneticiye haber ver.':'This account is not on the staff list. Tell the administrator.','Vardiyan az önce başladı. Çıkarken QR kodu yeniden okut.':'Your shift has just started. Scan the QR code again when you leave.','Vardiyan az önce bitti.':'Your shift has just ended.','Bitirme isteğin yöneticide bekliyor.':'Your request to end is waiting for the administrator.','Çıkışın kaydedildi. İyi dinlenmeler.':'You are checked out. Have a good rest.','Girişin kaydedildi. Kolay gelsin.':'You are checked in. Have a good shift.','Kodun süresi dolmuş olabilir. QR kodu yeniden okut. Yine olmazsa telefonunun saatini otomatiğe al.':'The code may have expired. Scan the QR code again. If it still fails, set your phone time to automatic.','Kod hazırlanamadı. Bu cihazın saatini otomatiğe al.':'The code could not be prepared. Set this device time to automatic.','Beklemek istemezsen isteği geri al ve QR kodu okut.':'If you do not want to wait, withdraw the request and scan the QR code.','Çıkarken işyerindeki QR kodu yeniden okut.':'Scan the QR code at the workplace again when you leave.','İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.':'When you arrive at work, scan the QR code on the screen with your phone camera.','Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.':'Your location is sent only once, when you scan the QR code.','Giriş konumu':'Check-in location','Çıkış konumu':'Check-out location',
- /* vardiya */
- 'Hazır mısın?':'Ready?','Son vardiyan {0} sürdü.':'Your last shift was {0}.',
- 
- 'Onay bekleniyor':'Waiting for approval','İsteğin {0} saatinde yöneticiye gitti.':'Your request was sent to the administrator at {0}.','İsteği geri al':'Cancel request',
- 'Vardiyadasın':'You are on shift','Başlangıç: {0}':'Started: {0}','Vardiyayı bitir':'End shift',
- 'Bitiş onayı bekleniyor':'Waiting to end','Bitirme isteğin {0} saatinde gitti.':'Your request to end was sent at {0}.','Süren durdu. Yönetici onaylayınca vardiyan kapanır.':'Your time has stopped. The shift closes when the administrator approves.','Konum alınıyor…':'Getting location…',
- 'Konum izni kapalı. Tarayıcının adres çubuğundaki simgeden bu siteye konum izni ver, sonra tekrar dene.':'Location access is off. Allow location for this site from the icon in your browser\'s address bar, then try again.','Konumun bulunamadı. Açık bir yere geçip tekrar dene.':'Your location could not be found. Move to an open area and try again.',
- '{0} sa {1} dk':'{0} h {1} min','{0} dk':'{0} min',
- /* yönetici */
- '{0} kişi vardiyada':'{0} on shift','Vardiyada kimse yok':'No one is on shift','Başlangıç onayını bekliyor':'Waiting for start approval','{0} saatinde başladı':'Started at {0}','Bitiş onayını bekliyor':'Waiting for end approval','Son vardiya: {0}':'Last shift: {0}','Vardiyada değil':'Not on shift','Bitir':'End','Emin misin?':'Sure?',
- 'Henüz çalışan yok. Ayarlar > Çalışanlar bölümünden ekleyebilirsin.':'No staff yet. You can add them under Settings > Staff.','Bekleyen istek yok.':'No pending requests.','Vardiya başlatmak istiyor · {0}':'Wants to start a shift · {0}','Vardiyayı bitirmek istiyor · {0} · {1}':'Wants to end the shift · {0} · {1}','Reddet':'Decline','Onayla':'Approve','Haritada aç':'Open in Maps','{0} için konumu haritada aç':'Open the location of {0} in Maps',
- 'Vardiyalar alınamadı.':'Shifts could not be loaded.',
- /* ayarlar ve hesap */
- 'Giriş yap':'Log in','Dil':'Language','Tema':'Theme','Gündüz':'Day','Gece':'Night','Sistem':'System','Yazı boyutu':'Text size','Normal':'Normal','Büyük':'Large','Sürüm':'Version','Geliştirici':'Developer',
- 'Kullanıcı':'User','Çalışan':'Staff','Yönetici':'Administrator','{0} kişi':'{0}',
- 'VCS hesabı':'VCS account','Çalışanlar vardiyasını bu hesapla başlatır.':'Staff start their shifts with this account.','Apple ile devam et':'Continue with Apple','Çalışansan Apple ekranında "E-postamı Paylaş"ı seç. Yoksa seni tanıyamayız.':'If you are staff, choose "Share My Email" on the Apple screen. Otherwise we cannot recognize you.','ya da e-posta ile':'or with email','Hesap işlemi':'Account action','Hesap oluştur':'Create account','E-posta':'Email','Şifre':'Password','Şifremi unuttum':'Forgot my password',
- 'Ad soyad':'Full name','Kullanıcı adı':'Username','ör. gecekosucusu':'e.g. nightrunner','Doğum tarihi':'Date of birth','Yalnızca yaş kontrolü için, kaydedilmez.':'Only to check your age. Not saved.','En az 8 karakter':'At least 8 characters','Vazgeç':'Cancel',
- 'Son bir adım':'One last step','Hesabını tamamlamak için birkaç bilgi gerekiyor.':'We need a few details to finish your account.','Hesabı tamamla':'Finish account',
- 'Hesabım':'My account','Galeriden seç':'Choose photo','Fotoğraf çek':'Take photo','Fotoğrafı kaldır':'Remove photo','E-posta adresin henüz doğrulanmadı. Çalışan bölümleri doğrulayınca açılır.':'Your email is not verified yet. Staff sections open after you verify it.','E-posta gönder':'Send email','Doğruladım':'I verified it','Çıkış yap':'Log out','Hesabımı sil':'Delete my account','Evet, sil':'Yes, delete',
- 'Hesabın, fotoğrafın ve vardiya bilgilerin kalıcı olarak silinecek. Onaylamak için şifreni yaz.':'Your account, photo and shift information will be permanently deleted. Enter your password to confirm.','Hesabın, fotoğrafın ve vardiya bilgilerin kalıcı olarak silinecek. Onaylamak için Apple ile yeniden giriş istenecek.':'Your account, photo and shift information will be permanently deleted. You will be asked to sign in with Apple again to confirm.',
- 'Eklediğin kişi, bu e-postayla giriş yapıp adresini doğrulayınca Aktivasyon bölümünü görür.':'The person sees the Check-in section after logging in with this email and verifying it.','calisan@ornek.com':'staff@example.com','Ekle':'Add','Kaldır':'Remove','Henüz çalışan eklenmedi.':'No staff added yet.','{0} kayıtlı hesap':'Registered accounts: {0}',
- 'Bir eser yayınlanınca App Store bağlantısını buraya yapıştır. "Çok yakında" yazısının yerine İndir düğmesi gelir.':'When a work is released, paste its App Store link here. The Get button replaces "Coming soon".','Kaydet':'Save','Kaydedildi.':'Saved.','{0}: bağlantı https://apps.apple.com/ ile başlamalı.':'{0}: the link must start with https://apps.apple.com/.',
- /* mesajlar */
- 'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.':'An account with this email already exists. Try logging in.','E-posta ya da şifre hatalı.':'Incorrect email or password.','Geçerli bir e-posta yaz.':'Enter a valid email.','Şifre en az 8 karakter olmalı.':'Password must be at least 8 characters.','Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.':'Too many attempts. Wait a moment and try again.','İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.':'No internet connection. Check your connection and try again.','Bu işlem için iznin yok.':'You do not have permission to do this.','Bir sorun oldu. Biraz sonra tekrar dene.':'Something went wrong. Try again in a moment.','Apple ile giriş henüz açılmadı. E-posta ile devam et.':'Sign in with Apple is not available yet. Continue with email.','Bu, hesabının sahibi olan Apple hesabı değil.':'This is not the Apple account that owns this VCS account.',
- 'Bu e-postayla şifreli bir hesabın var. Şifrenle giriş yap, Apple hesabını ona bağlayalım.':'You already have an account with this email and a password. Log in with your password and we will link your Apple account.',
- 'Lütfen bir fotoğraf seç.':'Please choose a photo.','Fotoğraf kaydedilemedi.':'The photo could not be saved.','Bu fotoğraf açılamadı. Başka bir fotoğraf dene.':'This photo could not be opened. Try another one.',
- 'Adını yaz.':'Enter your name.','Kullanıcı adı 3-20 karakter olmalı: harf, rakam, nokta ya da alt çizgi.':'Username must be 3-20 characters: letters a-z, numbers, periods or underscores.','Doğum tarihini seç.':'Choose your date of birth.','Hesap açmak için en az {0} yaşında olmalısın. Eserleri hesapsız görebilirsin.':'You must be at least {0} to create an account. You can see our works without one.','Hesap oluşturmak için kullanım koşullarını ve gizlilik metnini kabul etmelisin.':'To create an account, you must accept the Terms of Use and the Privacy Notice.','Bu kullanıcı adı başka biri tarafından kullanılıyor. Başka bir ad seç.':'This username is taken. Choose another one.',
- 'Şifreni yaz.':'Enter your password.','Önce e-posta adresini yaz, sonra "Şifremi unuttum"a dokun.':'Enter your email address first, then tap "Forgot my password".','Şifre yenileme bağlantısı e-postana gönderildi. Gelen kutunu ve gereksiz klasörünü kontrol et.':'A password reset link was sent to your email. Check your inbox and spam folder.',
- 'E-posta {0} adresine gönderildi. Gelmezse gereksiz (spam) klasörüne bak.':'The email was sent to {0}. If it does not arrive, check your spam folder.','E-posta henüz doğrulanmamış görünüyor. E-postadaki bağlantıya dokunduktan sonra tekrar dene.':'Your email does not appear to be verified yet. Tap the link in the email, then try again.','Bu e-posta zaten listede.':'This email is already on the list.'
-};
+   Kaynak dil Türkçe. Çeviriler lang.js içinde; eksik olan metin İngilizce gösterilir. {0}, {1}: değişken yerleri. */
+const LANGS=[['tr','Türkçe','tr-TR'],['en','English','en-US'],['de','Deutsch','de-DE'],['es','Español','es-ES'],['fr','Français','fr-FR'],['pt','Português','pt-BR'],['it','Italiano','it-IT'],['ru','Русский','ru-RU'],['ja','日本語','ja-JP'],['ko','한국어','ko-KR'],['ar','العربية','ar-u-nu-latn'],['id','Bahasa Indonesia','id-ID'],['hi','हिन्दी','hi-IN']];
+const DICT=window.VCSLANG,EN=DICT.en,langOk=c=>LANGS.some(l=>l[0]===c);
 let lang=store.get('vcs-lang',null);
-if(lang!=='tr'&&lang!=='en')lang=/^tr\b/i.test(navigator.language||'')?'tr':'en';
-const T=(s,...a)=>(lang==='en'&&Object.hasOwn(EN,s)?EN[s]:s).replace(/\{(\d)\}/g,(_,i)=>a[i]);
-const loc=()=>lang==='en'?'en-US':'tr-TR';
+if(!langOk(lang))lang=(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2).toLowerCase()).map(x=>x==='in'?'id':x).find(langOk)||'en';
+const T=(s,...a)=>(lang==='tr'?s:DICT[lang]&&DICT[lang][s]||EN[s]||s).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const loc=()=>LANGS.find(l=>l[0]===lang)[2];
 const fixed=[];
 {
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- for(let n;n=w.nextNode();){const s=n.data.trim();if(Object.hasOwn(EN,s)&&!n.parentElement.closest('script,style,[data-l]'))fixed.push([s,t=>{n.data=n.data.replace(n.data.trim(),()=>t)}])}
+ for(let n;n=w.nextNode();){const s=n.data.trim();if(Object.hasOwn(EN,s)&&!n.parentElement.closest('script,style'))fixed.push([s,t=>{n.data=n.data.replace(n.data.trim(),()=>t)}])}
  document.querySelectorAll('[aria-label],[placeholder]').forEach(el=>['aria-label','placeholder'].forEach(k=>{const s=el.getAttribute(k);if(s&&Object.hasOwn(EN,s))fixed.push([s,t=>el.setAttribute(k,t)])}));
 }
 function applyLang(){
- document.documentElement.lang=lang;
+ root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
  fixed.forEach(([s,put])=>put(T(s)));
- document.querySelectorAll('[data-l]').forEach(el=>{el.hidden=el.dataset.l!==lang});
- press('langSeg',lang);
+ const L=window.VCSLEGAL,d=L[lang]||L.en;
+ $('docK').innerHTML=d.k;$('docG').innerHTML=d.g;
+ document.querySelectorAll('[data-date]').forEach(e=>{e.textContent=T('Son güncelleme: {0}',new Date(2027,0,1).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}))});
+ $('rOkT').innerHTML=T('{0} ve {1} metinlerini okudum, kabul ediyorum.','<a href="#kosullar">'+esc(T('Kullanım koşulları'))+'</a>','<a href="#gizlilik">'+esc(T('Gizlilik metni'))+'</a>');
+ $('setLang').textContent=LANGS.find(l=>l[0]===lang)[1];
+ $('langList').innerHTML=LANGS.map(([c,n])=>`<button type="button" data-lang="${c}" lang="${c}" aria-pressed="${c===lang}"><span>${n}</span></button>`).join('');
 }
 const press=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
 
@@ -110,17 +73,33 @@ if(!isNative&&location.protocol==='https:'){
  const b=document.createElement('script');b.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';b.async=true;
  b.onload=()=>appleHazirla().then(()=>{appleOn=true;render()}).catch(()=>{});document.head.append(b);
 }
-if(isNative)native('info').then(r=>{appleOn=!!(r&&r.apple);render()}).catch(()=>{});
+if(isNative)native('info').then(r=>{appleOn=!!(r&&r.apple);if(r&&r.solid)root.dataset.solid='1';render()}).catch(()=>{});
 
 /* ---------- Görünüm ---------- */
-const root=document.documentElement,darkMq=matchMedia('(prefers-color-scheme: dark)');
+const darkMq=matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){
  const t=store.get('vcs-look','light'),d=t==='dark'||(t==='system'&&darkMq.matches);
  root.dataset.look=d?'dark':'light';root.dataset.size=store.get('vcs-size','normal');
- press('themeSeg',t);press('sizeSeg',root.dataset.size);
- if(isNative&&!$('intro'))cap.nativePromise('StatusBar','setStyle',{style:d?'DARK':'LIGHT'}).catch(()=>{});
+ scene();press('themeSeg',t);press('sizeSeg',root.dataset.size);
+ if(isNative&&!$('intro'))cap.nativePromise('StatusBar','setStyle',{style:'DARK'}).catch(()=>{});
 }
 darkMq.addEventListener('change',applyLook);
+/* Her ekranın kendi Roma fotoğrafı var; geniş ekranda enine olanı kullanılır */
+const wideMq=matchMedia('(min-aspect-ratio:1/1)');
+const PHOTO={ayarlar:'ayarlar',hesap:'hesap',dil:'hesap',eserler:'eserler',qr:'eserler',ana:'ana',onaylar:'ana',vardiya:'vardiya'},WIDE={eserler:1,vardiya:1};
+let shot='';
+function scene(){
+ const sub=SUB.includes(view);root.dataset.sub=sub?'1':'';$('backBtn').hidden=!sub;$('whoTop').hidden=view!=='kisi';
+ const wide=wideMq.matches;let n=PHOTO[view]||'verus';
+ if(wide&&!WIDE[n])n=n==='ana'?'eserler':'vardiya';
+ if(n==='eserler'&&root.dataset.look==='dark')n='eserler-gece';
+ if(wide)n+='-g';
+ if(n===shot)return;shot=n;
+ const [a,b]=document.querySelectorAll('#scene .ph'),nx=a.classList.contains('on')?b:a,old=nx===a?b:a,i=new Image();
+ i.onload=i.onerror=()=>{if(shot!==n)return;nx.style.backgroundImage=`url(bg/${n}.webp)`;nx.classList.add('on');old.classList.remove('on')};
+ i.src=`bg/${n}.webp`;
+}
+wideMq.addEventListener('change',scene);
 
 /* ---------- Zaman ---------- */
 const hm=t=>new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
@@ -130,13 +109,42 @@ const shortTxt=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m
 const durTxt=ms=>{const m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);return h?T('{0} sa {1} dk',h,m%60):T('{0} dk',m)};
 const worked=s=>(s.endAt||Date.now())-s.startAt;
 
+/* ---------- Vardiya saatleri ----------
+   sched: {s:'09:00',e:'18:00',d:[1,2,3,4,5]} (0: pazar). Bitiş başlangıçtan önceyse ertesi gün biter. */
+const DAYS=[1,2,3,4,5,6,0];
+const dayName=(d,w)=>new Date(2026,1,1+d).toLocaleDateString(loc(),{weekday:w||'short'});   /* 1 Şubat 2026 pazar */
+const hmOf=x=>{const [h,m]=x.split(':');return hm(new Date(2026,1,1,+h,+m))};
+const schedOk=c=>!!c&&/^\d\d:\d\d$/.test(c.s)&&/^\d\d:\d\d$/.test(c.e)&&Array.isArray(c.d)&&c.d.length>0;
+function spans(c,t){
+ return [-1,0,1].map(k=>{
+  const n=new Date(t),at=(x,p)=>{const [h,m]=x.split(':');return new Date(n.getFullYear(),n.getMonth(),n.getDate()+k+p,+h,+m).getTime()};
+  return {day:new Date(n.getFullYear(),n.getMonth(),n.getDate()+k).getDay(),from:at(c.s,0),to:at(c.e,c.e<=c.s?1:0)};
+ }).filter(w=>c.d.includes(w.day));
+}
+/* t anındaki girişin ait olduğu vardiya: en çok 6 saat erken gelinmiş sayılır */
+const spanOf=(c,t)=>schedOk(c)?spans(c,t).filter(w=>t<w.to&&t>w.from-216e5).sort((a,b)=>Math.abs(a.from-t)-Math.abs(b.from-t))[0]||null:null;
+const schedTxt=c=>hmOf(c.s)+' – '+hmOf(c.e)+' · '+(c.d.length===7?T('Her gün'):DAYS.filter(d=>c.d.includes(d)).map(d=>dayName(d)).join(', '));
+/* Yöneticiye gösterilen notlar */
+function lateTags(c,s){
+ if(!schedOk(c))return [];
+ const now=Date.now(),on=s&&active(s),out=[];
+ const cur=spans(c,now).filter(w=>w.from+6e4<=now&&(now<w.to||new Date(w.from).toDateString()===new Date(now).toDateString())).sort((a,b)=>b.from-a.from)[0];
+ if(cur&&!on&&!(s&&s.state==='done'&&s.endAt>cur.from))return [T('Gelmedi')];
+ if(!s||!(on||s.state==='done'))return [];
+ const first=s.first||s.startAt,w=spanOf(c,first);if(!w)return [];
+ if(first-w.from>=6e4)out.push(T('{0} geç kaldı',durTxt(first-w.from)));
+ if(s.state==='done'&&w.to-s.endAt>=6e4)out.push(T('{0} erken çıktı',durTxt(w.to-s.endAt)));
+ return out;
+}
+const dayOff=c=>schedOk(c)&&!c.d.includes(new Date().getDay());
+
 /* ---------- Eserler ---------- */
 let links=store.get('vcs-links',{});
 const goodUrl=u=>/^https:\/\/apps\.apple\.com\/\S+$/.test(u||'');
 const urlOf=w=>goodUrl(links[w.id])?links[w.id]:w.url||'';
 function renderWorks(){
  const live=WORKS.filter(urlOf),soon=WORKS.filter(w=>!urlOf(w));
- $('live').innerHTML=live.map(w=>`<article class="work"><svg class="art" viewBox="0 0 350 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.art||ART_DEFAULT}</svg><img src="img/${w.id}.webp" alt=""><div class="cap"><div><h2>${esc(w.name)}</h2><p>${esc(T(w.desc))}</p></div><a class="get g" href="${esc(urlOf(w))}" target="_blank" rel="noopener" aria-label="${esc(w.name)}: ${T('İndir')}">${T('İndir')}</a></div></article>`).join('');
+ $('live').innerHTML=live.map(w=>`<article class="work"><img src="img/${w.id}.webp" alt=""><div><h2>${esc(w.name)}</h2><p>${esc(T(w.desc))}</p></div><a class="get" href="${esc(urlOf(w))}" target="_blank" rel="noopener" aria-label="${esc(w.name)}: ${T('İndir')}">${T('İndir')}</a></article>`).join('');
  $('soonT').hidden=!soon.length;
  $('soon').innerHTML=soon.map(w=>`<article><img src="img/${w.id}.webp" alt=""><div><h2>${esc(w.name)}</h2><p>${esc(T(w.desc))}</p></div><b>${T('Çok yakında')}</b></article>`).join('');
 }
@@ -146,7 +154,7 @@ const F=window.VCSFB,fbApp=F.initializeApp(FIREBASE_CONFIG);
 const auth=F.initializeAuth(fbApp,{persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]});
 const db=F.getFirestore(fbApp),D=(...p)=>F.doc(db,...p);
 let acct=null,uid=null,isStaff=false,half=null,flow=false;   /* half: girişi var, bilgileri yok; flow: giriş işlemi sürüyor */
-let staff=[],profs=[],shifts=[],mine=null,adminErr='',netErr='';
+let staff=[],jobs={},roles=[],profs=[],avs={},shifts=[],mine=null,me=null,myJob=null,adminErr='',netErr='';   /* me: çalışan kaydım, myJob: sınıfım ve yetkilerim */
 let pendingApple=false;
 const verified=()=>!!(auth.currentUser&&auth.currentUser.emailVerified);
 const isAdmin=()=>!!acct&&verified()&&ADMIN_EMAILS.includes(acct.email);
@@ -154,7 +162,25 @@ const isAdmin=()=>!!acct&&verified()&&ADMIN_EMAILS.includes(acct.email);
 const deskMq=matchMedia('(hover:hover) and (pointer:fine)');
 const isKiosk=()=>!isNative&&deskMq.matches&&!!acct&&verified()&&acct.email===KIOSK_EMAIL;
 const onStaff=()=>!!acct&&!isAdmin()&&!isKiosk()&&isStaff&&verified();
-const roleName=()=>isAdmin()?'Yönetici':onStaff()?'Çalışan':'Kullanıcı';
+const roleName=()=>isAdmin()?T('Yönetici'):onStaff()?roleTxt(myJob):T('Kullanıcı');
+/* Sınıflar ve yetkiler. Sıra: kişiye verilen, sınıfınki, varsayılan. Aynısı firestore.rules içinde de denetlenir. */
+const PERMS=[
+ ['shift','Vardiyaya girebilir',true],
+ ['team','Kimin vardiyada olduğunu görür',false],
+ ['shifts','Başkasının vardiyasını başlatır ve bitirir',false],
+ ['hours','Vardiya saatlerini ayarlar',false],
+ ['photos','Profil fotoğraflarını onaylar',false],
+ ['users','Kayıtlı kullanıcıları görür',false],
+ ['links','Eser bağlantılarını değiştirir',false]];
+const BASE='calisan',dflt=k=>PERMS.find(p=>p[0]===k)[2];
+const roleOf=j=>{const id=j&&j.role||BASE;const x=roles.find(y=>y.id===id);return id===BASE?{perms:{},...x,id,name:'Çalışan',base:true}:x||null};
+const roleHas=(ro,k)=>ro&&ro.perms&&k in ro.perms?ro.perms[k]===true:dflt(k);
+const has=(j,k)=>j&&j.perms&&k in j.perms?j.perms[k]===true:roleHas(roleOf(j),k);
+const can=k=>isAdmin()||(onStaff()&&(k==='staff'||k==='roles'?false:has(myJob,k)));
+const seesTeam=()=>can('team')||can('shifts')||can('hours');
+const own=(o,f,t)=>o&&(o[t]&&o[t][lang]||o[f])||'';               /* yöneticinin yazdığı metin, varsa benim dilimde */
+const roleTxt=j=>{const ro=roleOf(j);return !ro?T('Çalışan'):ro.base?T('Çalışan'):own(ro,'name','t')};
+const allRoles=()=>[roleOf(null),...roles.filter(x=>x.id!==BASE)];
 const hasApple=u=>!!u&&(u.providerData||[]).some(p=>p.providerId==='apple.com');
 const hasPw=u=>!!u&&(u.providerData||[]).some(p=>p.providerId==='password');
 function fbErr(e){
@@ -182,31 +208,46 @@ async function run(btn,out,fn){
 const say=(s,...a)=>({say:T(s,...a)});
 
 const cacheKey=()=>'vcs-acct-'+uid;
-const keep=()=>{if(uid)store.set(cacheKey(),{acct,isStaff})};
+const keep=()=>{if(uid)store.set(cacheKey(),{acct,isStaff,me,myJob,roles:isAdmin()?[]:roles})};
 /* true: hesap hazır; false: girişi var ama bilgileri yok */
 async function loadAccount(u){
  if(!u.emailVerified){try{await u.reload();if(verified())await auth.currentUser.getIdToken(true)}catch(e){}}
  let a,p;
  try{[a,p]=await Promise.all([F.getDoc(D('users',u.uid)),F.getDoc(D('profiles',u.uid))])}
- catch(e){const c=store.get('vcs-acct-'+u.uid,null);if(!c)throw e;uid=u.uid;acct=c.acct;isStaff=c.isStaff;return true}
+ catch(e){const c=store.get('vcs-acct-'+u.uid,null);if(!c)throw e;uid=u.uid;acct=c.acct;isStaff=c.isStaff;me=c.me||null;myJob=c.myJob||null;roles=c.roles||[];return true}
  if(!a.exists())return false;
  const d=a.data();
  if(d.ach||d.days)F.updateDoc(D('users',u.uid),{ach:F.deleteField(),days:F.deleteField()}).catch(()=>{});   /* 1.0'dan kalan başarımlar */
  acct={name:d.name,username:d.username,email:(u.email||d.email||'').toLowerCase()};
- const ph=p.exists()&&p.data().photo;if(ph)acct.photo=ph;
  uid=u.uid;half=null;
+ if(p.exists()){const x=p.data();acct.sent=x.photo||'';acct.seen=x.seen||'';acct.block=x.block===true}
+ try{const v=await F.getDoc(D('avatars',uid));if(v.exists())acct.photo=v.data().photo}catch(e){}
  await checkStaff();keep();return true;
 }
-async function checkStaff(){try{isStaff=(await F.getDoc(D('staff',acct.email))).exists()}catch(e){isStaff=false}}
+async function checkStaff(){
+ try{const d=await F.getDoc(D('staff',acct.email));isStaff=d.exists();me=isStaff?d.data():null}catch(e){isStaff=false;me=null}
+ if(!isStaff||!verified()){myJob=null;return}
+ try{const j=await F.getDoc(D('jobs',acct.email));myJob=j.exists()?j.data():null}catch(e){myJob=null}
+ try{const id=myJob&&myJob.role||BASE,x=await F.getDoc(D('roles',id));roles=x.exists()?[{id,...x.data()}]:[]}catch(e){roles=[]}
+ /* yönetici adı düzelttiyse onu kullan; elle vardiya için kaydıma kimliğimi yaz */
+ if(me.name&&me.name!==acct.name){acct.name=me.name;F.updateDoc(D('users',uid),{name:me.name.slice(0,40)}).catch(()=>{})}
+ if(me.uid!==uid)F.updateDoc(D('staff',acct.email),{uid}).then(()=>{if(me)me.uid=uid}).catch(()=>{});
+}
+let meAt=0;
+async function refreshMe(){if(!acct||isAdmin()||!verified()||Date.now()-meAt<60000)return;meAt=Date.now();const w=uid;await checkStaff();if(w===uid){keep();if(seesTeam()||can('photos')||can('users'))await loadPeople()}}
 async function loadLinks(){
  try{const d=await F.getDoc(D('config','links'));if(d.exists()){links=d.data();store.set('vcs-links',links);renderWorks()}}catch(e){}
 }
+const colOf=async(n,on)=>on?(await F.getDocs(F.collection(db,n))).docs.map(d=>({id:d.id,...d.data()})):null;
 async function loadPeople(){
- try{
-  const [s,p]=await Promise.all([F.getDocs(F.collection(db,'staff')),F.getDocs(F.collection(db,'profiles'))]);
-  staff=s.docs.map(d=>({email:d.id,name:d.data().name||''})).sort((a,b)=>(a.name||a.email).localeCompare(b.name||b.email,loc()));
-  profs=p.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.username).sort((a,b)=>a.username.localeCompare(b.username));
- }catch(e){}
+ const who=uid,sf=c=>c.catch(()=>null);
+ const [s,p,v,j,ro]=await Promise.all([sf(colOf('staff',seesTeam())),sf(colOf('profiles',can('users')||can('photos'))),sf(colOf('avatars',seesTeam()||can('users')||can('photos'))),sf(colOf('jobs',isAdmin())),sf(colOf('roles',isAdmin()))]);
+ if(who!==uid)return;
+ if(s)staff=s.map(({id,...d})=>({email:id,...d,name:d.name||''})).sort((a,b)=>(a.name||a.email).localeCompare(b.name||b.email,loc()));
+ if(p)profs=p.filter(x=>x.username).sort((a,b)=>a.username.localeCompare(b.username));
+ if(v)avs=Object.fromEntries(v.map(x=>[x.id,x.photo]));
+ if(j)jobs=Object.fromEntries(j.map(({id,...d})=>[id,d]));
+ if(ro)roles=ro.sort((a,b)=>(a.at||0)-(b.at||0));
  render();
 }
 let polling=false;
@@ -214,9 +255,10 @@ async function poll(){
  if(polling||document.visibilityState!=='visible'||!acct)return;
  polling=true;const who=uid;
  try{
-  if(isAdmin()){const r=await F.getDocs(F.collection(db,'shifts'));if(who===uid){shifts=r.docs.map(d=>({id:d.id,...d.data()}));adminErr=''}}
-  else if(onStaff()){const r=await F.getDoc(D('shifts',uid));if(who===uid){mine=r.exists()?r.data():null;netErr=''}}
- }catch(e){const m=T('Vardiyalar alınamadı.')+' '+fbErr(e);if(isAdmin())adminErr=m;else netErr=m}
+  await refreshMe();
+  if(seesTeam()){const r=await F.getDocs(F.collection(db,'shifts'));if(who===uid){shifts=r.docs.map(d=>({id:d.id,...d.data()}));adminErr=''}}
+  if(onStaff()){const r=await F.getDoc(D('shifts',uid));if(who===uid){mine=r.exists()?r.data():null;netErr=''}}
+ }catch(e){const m=T('Vardiyalar alınamadı.')+' '+fbErr(e);if(isAdmin())adminErr=m;else{netErr=m;if(seesTeam())adminErr=m}}
  polling=false;render();
 }
 setInterval(poll,POLL_MS);
@@ -233,18 +275,23 @@ const ICON={
  eserler:'M5 4h5v6H5zM14 4h5v10h-5zM5 14h5v6H5zM14 18h5v2h-5z',vardiya:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2',
  ayarlar:'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',ana:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',onaylar:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.200l2.800 2.800L16 9.500'};
 const LABEL={qr:'Vardiya kodu',eserler:'Eserler',vardiya:'Aktivasyon',ayarlar:'Ayarlar',ana:'Ana sayfa',onaylar:'Onaylar'};
-const SUB=['hesap','calisanlar','kullanicilar','baglantilar','kosullar','gizlilik'];
-const tabsNow=()=>isKiosk()?['qr']:isAdmin()?['ana',...(waiting().length?['onaylar']:[]),'eserler','ayarlar']:onStaff()?['eserler','vardiya','ayarlar']:['eserler','ayarlar'];
-const waiting=()=>shifts.filter(s=>s.state==='start'||s.state==='end').sort((a,b)=>(a.endAt||a.startAt)-(b.endAt||b.startAt));
-const active=s=>s.state==='on'||s.state==='end';
-const nameOf=s=>{const m=staff.find(x=>x.email===s.email);return m&&m.name||s.name||s.email};
+const SUB=['hesap','calisanlar','ekle','kisi','siniflar','sinif','saatler','ceviri','kullanicilar','baglantilar','dil','kosullar','gizlilik'];
+const NEED={calisanlar:'staff',ekle:'staff',siniflar:'roles',sinif:'roles',ceviri:'staff',saatler:'hours',kullanicilar:'users',baglantilar:'links'};
+const allowed=v=>v==='kisi'?seesTeam()&&!!staffOf(person):!NEED[v]||can(NEED[v]);
+const UP={kisi:()=>can('staff')&&fromList?'calisanlar':'ana',sinif:()=>'siniflar',ceviri:()=>trBack};
+const tabsNow=()=>isKiosk()?['qr']:isAdmin()||onStaff()?[...(seesTeam()?['ana']:[]),...(can('photos')&&waiting().length?['onaylar']:[]),'eserler',...(!isAdmin()&&can('shift')?['vardiya']:[]),'ayarlar']:['eserler','ayarlar'];
+const waiting=()=>profs.filter(x=>photoOk(x.photo)&&!x.seen&&!x.block);   /* onay bekleyen fotoğraflar */
+const active=s=>s.state==='on';
+const staffOf=e=>staff.find(x=>x.email===e);
+const shiftOf=e=>shifts.find(x=>x.email===e);
+const uidOf=e=>{const m=staffOf(e),s=shiftOf(e);return m&&m.uid||s&&s.id||''};
 /* Aynı içeriği yeniden çizme: dokunma ve animasyonlar bozulmasın */
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;return true}return false};
 
 let view='eserler',backTo='ayarlar',tabKey='';
 function render(){
  root.dataset.kiosk=isKiosk()?'1':'';
- const u=auth.currentUser,ids=tabsNow(),tab=SUB.includes(view)?'ayarlar':view,n=isAdmin()?waiting().length:0;
+ const u=auth.currentUser,ids=tabsNow(),tab=SUB.includes(view)?'ayarlar':view,n=can('photos')?waiting().length:0;
  /* sekmeler */
  if(tabKey!==ids.join()+lang){
   tabKey=ids.join()+lang;
@@ -252,18 +299,22 @@ function render(){
   $('pill').style.width=100/ids.length+'%';
  }
  document.querySelectorAll('#tabs a').forEach(a=>a.dataset.k===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- $('pill').style.transform=`translateX(${Math.max(0,ids.indexOf(tab))*100}%)`;
+ $('pill').style.transform=`translateX(${Math.max(0,ids.indexOf(tab))*(root.dir==='rtl'?-100:100)}%)`;
  const bd=document.querySelector('.bdg');if(bd){bd.hidden=!n;bd.textContent=n}
  put($('meBtn'),acct&&photoOk(acct.photo)?`<img src="${acct.photo}" alt="">`:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg>');
  /* ayarlar */
- $('setAcc').textContent=acct?acct.name:T('Giriş yap');$('setRole').textContent=acct?T(roleName()):'';
- $('setAdmin').hidden=!isAdmin();$('setStaff').textContent=T('{0} kişi',staff.length);$('setUsers').textContent=profs.length;
+ $('setAcc').textContent=acct?acct.name:T('Giriş yap');$('setRole').textContent=acct?roleName():'';
+ const mine_=[...document.querySelectorAll('[data-can]')];mine_.forEach(a=>{a.hidden=!can(a.dataset.can)});
+ $('setAdmin').hidden=mine_.every(a=>a.hidden);$('setStaff').textContent=T('{0} kişi',staff.length);$('setUsers').textContent=profs.length;
  /* hesap */
  $('authBox').hidden=!!acct;$('profBox').hidden=!acct;
  if(acct){
   put($('pAv'),photoOk(acct.photo)?`<img src="${acct.photo}" alt="">`:esc(initials(acct.name,acct.username)));
-  $('pName').textContent=acct.name;$('pUser').textContent='@'+acct.username;$('pMail').textContent=acct.email;$('pRole').textContent=T(roleName());
-  $('phDel').hidden=!acct.photo;$('verNote').hidden=verified();
+  $('pName').textContent=acct.name;$('pUser').textContent='@'+acct.username;$('pMail').textContent=acct.email;$('pRole').textContent=roleName();
+  const ok=verified(),duty=onStaff()?own(myJob,'duty','dutyT'):'';
+  $('verNote').hidden=ok;$('editBox').hidden=!ok;$('dutyBox').hidden=!duty;$('pDuty').textContent=duty;
+  const st=acct.block?'Fotoğraf eklemen kapatıldı.':acct.seen==='no'?'Fotoğrafın uygun bulunmadı. Başka bir fotoğraf seçebilirsin.':acct.sent&&!acct.seen?'Fotoğrafın onay bekliyor. Onaylanana kadar başkaları göremez.':'Yeni fotoğraf, onaylanınca görünür. +18 ve uygunsuz fotoğraf yasaktır.';
+  $('phInfo').textContent=T(st);$('phInfo').hidden=can('staff')&&!acct.sent&&!acct.block;$('phPick').hidden=!!acct.block;$('phDel').hidden=!acct.photo&&!acct.sent;
   const pw=hasPw(u)||!hasApple(u);$('delPw').hidden=!pw;
   $('delT').textContent=T(pw?'Hesabın, fotoğrafın ve vardiya bilgilerin kalıcı olarak silinecek. Onaylamak için şifreni yaz.':'Hesabın, fotoğrafın ve vardiya bilgilerin kalıcı olarak silinecek. Onaylamak için Apple ile yeniden giriş istenecek.');
  }else{
@@ -274,74 +325,63 @@ function render(){
   if(half)mode(false);
  }
  if(onStaff())renderShift();
- if(isAdmin())renderAdmin();
- tick();sunPos();
+ if(isAdmin()||onStaff())renderAdmin();
+ tick();scene();
 }
 function renderShift(){
- const s=mine,st=s?s.state:'';let t,d,sm,undo=false;
- if(st==='start'){t='Onay bekleniyor';d=T('İsteğin {0} saatinde yöneticiye gitti.',hm(s.startAt));sm='Beklemek istemezsen isteği geri al ve QR kodu okut.';undo=true}
- else if(st==='on'){t='Vardiyadasın';d=T('Başlangıç: {0}',hm(s.startAt));sm='Çıkarken işyerindeki QR kodu yeniden okut.'}
- else if(st==='end'){t='Bitiş onayı bekleniyor';d=T('Bitirme isteğin {0} saatinde gitti.',hm(s.endAt));sm='Süren durdu. Yönetici onaylayınca vardiyan kapanır.'}
- else{t='Hazır mısın?';d=st==='done'?T('Son vardiyan {0} sürdü.',durTxt(worked(s))):T(isNative?'İşe geldiğinde ekrandaki QR kodu okut.':'İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.');sm='Konumun yalnızca QR kodu okuttuğunda, bir kez gönderilir.'}
- if(sending)sm='Konum alınıyor…';
- $('shT').textContent=T(t);$('shD').textContent=d;$('shS').textContent=T(sm);
- $('shUndo').hidden=!undo;$('shScan').hidden=!isNative||sending||st==='end';
- $('shClock').hidden=!(st==='start'||active(s||{}));
+ const s=mine,on=!!s&&active(s),c=me&&me.sched;let t,d,sm;
+ if(on){t='Vardiyadasın';d=T(s.startBy?'Yönetici başlattı: {0}':'Başlangıç: {0}',hm(s.startAt));sm='Çıkarken işyerindeki QR kodu yeniden okut.'}
+ else{
+  const last=s&&s.state==='done';t='Hazır mısın?';
+  d=last?T('Son vardiyan {0} sürdü.',durTxt(worked(s)))+(s.endBy?' '+T('Yönetici bitirdi: {0}',hm(s.endAt)):''):T(isNative?'İşe geldiğinde ekrandaki QR kodu okut.':'İşe geldiğinde ekrandaki QR kodu telefonunun kamerasıyla okut.');
+  sm=last?'İşe geldiğinde ekrandaki QR kodu okut.':'';
+ }
+ if(sending)sm='Kaydediliyor…';
+ $('shT').textContent=T(t);$('shD').textContent=d;$('shS').textContent=sm?T(sm):'';$('shS').hidden=!sm;
+ $('shScan').hidden=!isNative||sending;$('shScan').textContent=T(on?'Çıkış için QR okut':'Giriş için QR okut');
+ $('shClock').hidden=!on;$('shPlan').hidden=!schedOk(c);if(schedOk(c))$('shPlan').textContent=dayOff(c)&&!on?T('Bugün izinlisin'):schedTxt(c);
+ $('shiftBox').classList.toggle('live',on);
  if(netErr&&!$('shE').textContent)$('shE').textContent=netErr;else if(!netErr&&$('shE')._net)$('shE').textContent='';
  $('shE')._net=!!netErr;
 }
+const noteOf=s=>s&&active(s)?T(s.startBy?'{0} saatinde yönetici başlattı':'{0} saatinde başladı',hm(s.startAt)):s&&s.state==='done'?T('Son vardiya: {0}',hm(s.startAt)+' – '+hm(s.endAt)+' ('+durTxt(worked(s))+')'):T('Vardiyada değil');
+const seesLate=()=>isAdmin()||can('hours');
+const tagsOf=(m,s)=>!seesLate()?'':(lateTags(m.sched,s).map(x=>`<b class="tag">${esc(x)}</b>`).join('')||(dayOff(m.sched)&&!(s&&active(s))?`<b class="tag calm">${T('İzinli')}</b>`:''));
 function renderAdmin(){
- $('anaE').textContent=$('onE').textContent=adminErr;
- /* ana sayfa: listedeki çalışanlar + listeden çıkmış ama vardiyası açık kalanlar */
- const rows=staff.map(m=>({m,s:shifts.find(x=>x.email===m.email)}));
- shifts.filter(s=>(active(s)||s.state==='start')&&!staff.some(m=>m.email===s.email)).forEach(s=>rows.push({m:{email:s.email,name:s.name},s}));
- const rank=r=>r.s?active(r.s)?0:r.s.state==='start'?1:2:2;
- rows.sort((a,b)=>rank(a)-rank(b));
- const on=rows.filter(r=>r.s&&active(r.s)).length;
- $('anaT').textContent=on?T('{0} kişi vardiyada',on):T('Vardiyada kimse yok');
- put($('team'),rows.length?rows.map(({m,s})=>{
-  const a=s&&active(s),st=s?s.state:'',nm=m.name||s&&s.name||m.email;
-  const note=st==='start'?T('Başlangıç onayını bekliyor'):st==='on'?T('{0} saatinde başladı',hm(s.startAt)):st==='end'?T('Bitiş onayını bekliyor'):st==='done'?T('Son vardiya: {0}',hm(s.startAt)+' – '+hm(s.endAt)+' ('+durTxt(worked(s))+')'):T('Vardiyada değil');
-  const pin=(l,k)=>l&&typeof l.lat==='number'&&typeof l.lng==='number'?`<a class="pin" href="https://maps.apple.com/?ll=${l.lat},${l.lng}&amp;q=${encodeURIComponent(nm)}" target="_blank" rel="noopener">${T(k)}</a>`:'',pins=s?pin(s.startLoc,'Giriş konumu')+pin(s.endLoc,'Çıkış konumu'):'';
-  return `<li>${avatar(nm,m.email,null,colorOf(m.email))}<div class="tx"><h2>${esc(nm)}</h2><p class="small">${esc(note)}</p>${pins}</div>${a?`<span class="tm" data-tm="${esc(s.id)}"></span>${st==='on'?`<span class="dot" aria-hidden="true"></span><button type="button" class="btn w sm" data-end="${esc(s.id)}">${T('Bitir')}</button>`:''}`:''}</li>`}).join(''):`<li><p>${T('Henüz çalışan yok. Ayarlar > Çalışanlar bölümünden ekleyebilirsin.')}</p></li>`);
- /* onaylar */
- const w=waiting();
- if(view==='onaylar'&&!w.length)go('ana');
- if(put($('reqs'),w.length?w.map(s=>{
-  const end=s.state==='end',l=(end?s.endLoc:s.startLoc)||{},nm=nameOf(s),ok=typeof l.lat==='number'&&typeof l.lng==='number';
-  const q=ok?`https://maps.apple.com/?ll=${l.lat},${l.lng}&q=${encodeURIComponent(nm)}`:'';
-  return `<article class="panel g req">${ok?`<a class="map" href="${esc(q)}" target="_blank" rel="noopener" data-lat="${l.lat}" data-lng="${l.lng}" aria-label="${esc(T('{0} için konumu haritada aç',nm))}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>${T('Haritada aç')}</a>`:''}<div class="tx"><h2>${esc(nm)}</h2><p class="small">${esc(end?T('Vardiyayı bitirmek istiyor · {0} · {1}',hm(s.endAt),durTxt(worked(s))):T('Vardiya başlatmak istiyor · {0}',hm(s.startAt)))}</p></div><div class="row"><button type="button" class="btn w" data-no="${esc(s.id)}">${T('Reddet')}</button><button type="button" class="btn" data-ok="${esc(s.id)}">${T(end?'Bitir':'Onayla')}</button></div></article>`}).join(''):`<p class="panel g">${T('Bekleyen istek yok.')}</p>`))drawMaps();
- put($('staffList'),staff.length?staff.map(m=>`<li>${avatar(m.name,m.email,null,colorOf(m.email))}<div class="tx"><h2>${esc(m.name||m.email)}</h2>${m.name?`<p class="small">${esc(m.email)}</p>`:''}</div><button type="button" class="btn w sm" data-rm="${esc(m.email)}">${T('Kaldır')}</button></li>`).join(''):`<li><p>${T('Henüz çalışan eklenmedi.')}</p></li>`);
+ $('anaE').textContent=adminErr;
+ if(seesTeam()){
+  const rows=staff.map(m=>({m,s:shiftOf(m.email)})),rank=r=>r.s&&active(r.s)?0:1;
+  rows.sort((a,b)=>rank(a)-rank(b));
+  const on=rows.filter(r=>!rank(r)).length;
+  $('anaT').textContent=on?T('{0} kişi vardiyada',on):T('Vardiyada kimse yok');
+  put($('team'),rows.length?rows.map(({m,s})=>{
+   const a=s&&active(s),nm=m.name||m.email,hand=can('shifts')&&m.email!==acct.email;
+   return `<li class="${a?'live':''}"><button type="button" class="who" data-who="${esc(m.email)}">${avatar(nm,m.email,avs[uidOf(m.email)],colorOf(m.email))}<span class="tx"><b>${esc(nm)}</b><small>${esc(noteOf(s))}</small>${tagsOf(m,s)}</span></button><span class="act">${a?`<span class="tm" data-tm="${esc(s.id)}"></span>`:''}${hand?`<button type="button" class="btn w sm" data-hand="${esc(m.email)}">${T(a?'Bitir':'Başlat')}</button>`:''}</span></li>`}).join(''):`<li><p>${T('Henüz çalışan yok. Ayarlar > Çalışan ekle bölümünden ekleyebilirsin.')}</p></li>`);
+ }
+ /* onaylar: fotoğraflar */
+ if(can('photos')){
+  const w=waiting();if(view==='onaylar'&&!w.length)go(tabsNow()[0]);
+  put($('reqs'),w.map(x=>{const m=staff.find(y=>y.uid===x.id);return `<article class="panel g1 req"><img src="${x.photo}" alt=""><div class="tx"><h2>${esc(m&&m.name||'@'+x.username)}</h2>${m?`<p class="small">@${esc(x.username)}</p>`:''}</div><div class="row"><button type="button" class="btn w" data-no="${esc(x.id)}">${T('Reddet')}</button><button type="button" class="btn" data-ok="${esc(x.id)}">${T('Onayla')}</button></div></article>`}).join(''));
+ }
+ if(can('staff'))put($('staffList'),staff.length?staff.map(m=>`<li><button type="button" class="who go" data-who="${esc(m.email)}">${avatar(m.name,m.email,avs[uidOf(m.email)],colorOf(m.email))}<span class="tx"><b>${esc(m.name||m.email)}</b><small>${esc(roleTxt(jobs[m.email]))}${schedOk(m.sched)?' · '+esc(schedTxt(m.sched)):''}</small></span></button></li>`).join(''):`<li><p>${T('Henüz çalışan eklenmedi.')}</p></li>`);
+ if(can('roles'))put($('roleList'),allRoles().map(x=>`<a href="#sinif" data-role="${esc(x.id)}"><span>${esc(x.base?T('Çalışan'):own(x,'name','t'))}</span><span>${T('{0} kişi',staff.filter(m=>(roleOf(jobs[m.email])||{id:BASE}).id===x.id).length)}</span></a>`).join(''));
  $('uCount').textContent=T('{0} kayıtlı hesap',profs.length);
- put($('userGrid'),profs.map(x=>`<li>${avatar('',x.username,x.photo,colorOf(x.username))}@${esc(x.username)}</li>`).join(''));
-}
-/* Harita görüntüsü iPhone'un kendi haritasından gelir */
-function drawMaps(){
- if(!isNative)return;
- document.querySelectorAll('.map').forEach(a=>native('map',{lat:+a.dataset.lat,lng:+a.dataset.lng}).then(r=>{
-  if(!r||!/^[A-Za-z0-9+/=]+$/.test(r.jpeg||''))return;
-  a.innerHTML=`<img src="data:image/jpeg;base64,${r.jpeg}" alt=""><span>${T('Haritada aç')}</span>`;
- }).catch(()=>{}));
+ if(can('users'))put($('userGrid'),profs.map(x=>`<li>${avatar('',x.username,avs[x.id],colorOf(x.username))}<span>@${esc(x.username)}</span>${can('photos')?`${photoOk(avs[x.id])?`<button type="button" class="lnk" data-drop="${esc(x.id)}">${T('Fotoğrafı kaldır')}</button>`:''}<button type="button" class="lnk" data-block="${esc(x.id)}">${T(x.block?'Fotoğrafa izin ver':'Fotoğrafı yasakla')}</button>`:''}</li>`).join(''));
+ if(view==='kisi')personTop();
 }
 function tick(){
  if(mine&&!$('shClock').hidden)$('shClock').textContent=clockTxt(worked(mine));
  document.querySelectorAll('[data-tm]').forEach(e=>{const s=shifts.find(x=>x.id===e.dataset.tm);if(s)e.textContent=shortTxt(worked(s))});
 }
-function sunPos(){$('sun').dataset.at=view!=='vardiya'?'':!mine||mine.state==='done'||mine.state==='rejected'?'low':mine.state==='start'?'mid':'high'}
 
 /* ---------- Vardiya: çalışan ---------- */
 let sending=false;
-async function where(){
- let r;
- if(isNative){
-  try{r=await native('location')}catch(e){throw say(e&&e.code==='denied'?'Konum izni kapalı. Tarayıcının adres çubuğundaki simgeden bu siteye konum izni ver, sonra tekrar dene.':'Konumun bulunamadı. Açık bir yere geçip tekrar dene.')}
- }else r=await new Promise((ok,no)=>{
-  if(!navigator.geolocation)return no(say('Konumun bulunamadı. Açık bir yere geçip tekrar dene.'));
-  navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),e=>no(say(e.code===1?'Konum izni kapalı. Tarayıcının adres çubuğundaki simgeden bu siteye konum izni ver, sonra tekrar dene.':'Konumun bulunamadı. Açık bir yere geçip tekrar dene.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
- });
- return {lat:+r.lat.toFixed(5),lng:+r.lng.toFixed(5),acc:Math.round(r.acc||0)};
-}
 /* QR okutma: ekrandaki kod siteyi #v=… ile açar. İlk okutma vardiyayı başlatır, sonraki bitirir. */
+/* Aynı vardiyada ara verip dönen kişi geç kalmış sayılmasın: ilk giriş saklanır */
+function firstOf(c,s,at){
+ if(!s||s.state!=='done')return {};
+ const f=s.first||s.startAt,a=spanOf(c,f),b=spanOf(c,at);return a&&b&&a.from===b.from&&f<at?{first:f}:{};
+}
 const SCAN=/^#v=([a-z0-9]{8}\.[a-z0-9]{12})$/,AGAIN=120000;
 let scan=null;
 function takeScan(){const m=SCAN.exec(location.hash);if(!m)return false;scan=m[1];history.replaceState(null,'','#eserler');return true}
@@ -354,15 +394,14 @@ async function useScan(){
  if(!acct){go('hesap');return toast(T('Önce giriş yap, sonra QR kodu yeniden okut.'))}
  if(!verified()){go('hesap');return toast(T('Önce e-postanı doğrula, sonra QR kodu yeniden okut.'))}
  if(!onStaff())return toast(T('Bu hesap çalışan listesinde değil. Yöneticiye haber ver.'));
+ if(!can('shift'))return toast(T('Bu işlem için iznin yok.'));
  go('vardiya');sending=true;$('shE').textContent='';render();
  try{
   const at=Date.now(),r=await F.getDoc(D('shifts',uid)),s=r.exists()?r.data():null;mine=s;
   if(s&&s.state==='on'&&at-s.startAt<AGAIN)throw say('Vardiyan az önce başladı. Çıkarken QR kodu yeniden okut.');
   if(s&&s.state==='done'&&at-s.endAt<AGAIN)throw say('Vardiyan az önce bitti.');
-  if(s&&s.state==='end')throw say('Bitirme isteğin yöneticide bekliyor.');
-  const l=await where();
-  if(s&&s.state==='on'){await F.updateDoc(D('shifts',uid),{state:'done',endAt:at,endLoc:l,qr,endRejected:F.deleteField()});mine={...s,state:'done',endAt:at};toast(T('Çıkışın kaydedildi. İyi dinlenmeler.'))}
-  else{const d={name:acct.name.slice(0,40),email:acct.email,state:'on',startAt:at,startLoc:l,qr};await F.setDoc(D('shifts',uid),d);mine=d;toast(T('Girişin kaydedildi. Kolay gelsin.'))}
+  if(s&&s.state==='on'){await F.updateDoc(D('shifts',uid),{state:'done',endAt:at,qr,startLoc:X(),endLoc:X(),endRejected:X()});mine={...s,state:'done',endAt:at};toast(T('Çıkışın kaydedildi. İyi dinlenmeler.'))}
+  else{const d={name:acct.name.slice(0,40),email:acct.email,state:'on',startAt:at,qr,...firstOf(me&&me.sched,s,at)};await F.setDoc(D('shifts',uid),d);mine=d;toast(T('Girişin kaydedildi. Kolay gelsin.'))}
  }catch(e){$('shE').textContent=e&&typeof e.say==='string'?e.say:/permission-denied/.test(e&&e.code||'')?T('Kodun süresi dolmuş olabilir. QR kodu yeniden okut. Yine olmazsa telefonunun saatini otomatiğe al.'):fbErr(e)}
  finally{sending=false}
  render();poll();
@@ -377,7 +416,7 @@ $('shScan').addEventListener('click',()=>run($('shScan'),$('shE'),async()=>{
 }));
 
 /* ---------- Vardiya: işyerindeki QR ekranı ---------- */
-const QR_MS=40000,QR_URL='https://victorycitistudios.com/#v=';
+const QR_MS=30000,QR_URL='https://victorycitistudios.com/#v=';
 let qrAt=0,qrCode='',qrBusy=false,awake=null;
 const rnd=n=>{let o='';while(o.length<n)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<252&&o.length<n)o+='abcdefghijklmnopqrstuvwxyz0123456789'[b%36];return o};
 const screenId=()=>{let v=store.get('vcs-ekran','');if(!/^[a-z0-9]{8}$/.test(v)){v=rnd(8);store.set('vcs-ekran',v)}return v};
@@ -402,49 +441,203 @@ async function kiosk(force){
 setInterval(kiosk,1000);
 document.addEventListener('visibilitychange',()=>kiosk());
 $('qrOut').addEventListener('click',()=>sure($('qrOut'),()=>$('logout').click()));
-$('shUndo').addEventListener('click',()=>run($('shUndo'),$('shE'),async()=>{
- const r=await F.getDoc(D('shifts',uid));            /* bu arada onaylanmışsa silme */
- if(r.exists()&&r.data().state!=='start'){mine=r.data();return}
- await F.deleteDoc(D('shifts',uid));mine=null;
-}).then(render));
-
-/* ---------- Vardiya: yönetici ---------- */
 const X=()=>F.deleteField();
-async function decide(id,btn,yes){
- await run(btn,null,async()=>{
-  try{
-   const r=await F.getDoc(D('shifts',id));if(!r.exists())return;   /* istek geri alınmış olabilir */
-   const s=r.data();let f;
-   if(s.state==='start')f=yes?{state:'on'}:{state:'rejected',startLoc:X()};
-   else if(s.state==='end')f=yes?{state:'done',startLoc:X(),endLoc:X(),endRejected:X()}:{state:'on',endAt:X(),endLoc:X(),endRejected:true};
-   else if(s.state==='on'&&yes==='force')f={state:'done',endAt:Date.now(),endLoc:X(),endRejected:X()};
-   else return;
-   await F.updateDoc(D('shifts',id),f);adminErr='';
-  }catch(e){adminErr=fbErr(e);render();throw e}
+/* Önde açılan küçük pencere */
+function sheet(html,wire){const d=$('sheet');d.innerHTML=html;d.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>d.close()));if(wire)wire(d);if(!d.open)d.showModal()}
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});
+
+/* ---------- Vardiya: elle başlatma ve bitirme ---------- */
+const localIso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+function handSheet(email){
+ const m=staffOf(email),s=shiftOf(email),end=!!s&&active(s),id=uidOf(email),nm=m&&m.name||email;
+ if(!id)return sheet(`<h2>${esc(nm)}</h2><p>${T('Bu kişi yeni sürümle henüz giriş yapmadı. Bir kez girince vardiyasını buradan başlatabilirsin.')}</p><button type="button" class="btn" data-x>${T('Tamam')}</button>`);
+ sheet(`<h2>${esc(nm)}</h2><p>${T(end?'Vardiyası bitirilsin mi?':'Vardiyası başlatılsın mı?')}</p><label>${T(end?'Bitiş saati':'Başlangıç saati')}<input type="datetime-local" id="hWhen" value="${localIso(Date.now())}" max="${localIso(Date.now())}"></label><p class="err" id="hWErr" role="alert"></p><button type="button" class="btn" id="hGo">${T(end?'Evet, bitir':'Evet, başlat')}</button><button type="button" class="btn w" data-x>${T('Vazgeç')}</button>`,d=>{
+  const w=d.querySelector('#hWhen'),b=d.querySelector('#hGo'),was=w.value;
+  b.addEventListener('click',()=>run(b,d.querySelector('#hWErr'),async()=>{
+   const now=Date.now(),at=w.value===was?now:new Date(w.value).getTime();     /* saat değişmediyse şu an */
+   if(!at)throw say('Saati seç.');
+   if(at>now)throw say('İleri bir saat seçilemez.');
+   const r=await F.getDoc(D('shifts',id)),c=r.exists()?r.data():null,on=!!c&&active(c);
+   if(on!==end){await poll();d.close();return}                                 /* bu arada kendisi okutmuş */
+   if(end){
+    if(at<c.startAt)throw say('Bitiş, başlangıçtan önce olamaz.');
+    await F.updateDoc(D('shifts',id),{state:'done',endAt:at,endBy:true,startLoc:X(),endLoc:X(),endRejected:X()});
+   }else{
+    if(c&&c.state==='done'&&at<c.endAt)throw say('Bu saat, önceki vardiyanın içinde kalıyor.');
+    await F.setDoc(D('shifts',id),{name:nm.slice(0,40),email,state:'on',startAt:at,startBy:true,...firstOf(m&&m.sched,c,at)});
+   }
+   d.close();polling=false;await poll();
+  }));
  });
- polling=false;await poll();
 }
+document.addEventListener('click',e=>{
+ const h=e.target.closest('[data-hand]');if(h)return handSheet(h.dataset.hand);
+ const w=e.target.closest('[data-who]');if(w)openPerson(w.dataset.who,view==='calisanlar');
+});
+
 /* İki dokunuşla onay: önce "Emin misin?" */
 function sure(b,fn){
  if(b.dataset.sure){delete b.dataset.sure;fn();return}
  const t=b.textContent;b.dataset.sure=1;b.textContent=T('Emin misin?');
  setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=t}},4000);
 }
-$('reqs').addEventListener('click',e=>{const b=e.target.closest('[data-ok],[data-no]');if(b)decide(b.dataset.ok||b.dataset.no,b,!!b.dataset.ok)});
-$('team').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(b)sure(b,()=>decide(b.dataset.end,b,'force'))});
+/* ---------- Fotoğraf onayı ---------- */
+async function judge(id,ok,b){
+ await run(b,$('onE'),async()=>{
+  const r=await F.getDoc(D('profiles',id)),x=profs.find(p=>p.id===id);
+  if(r.exists()&&x&&r.data().photo===x.photo){          /* bu arada değiştirdiyse yenisi yeniden sorulur */
+   if(ok){await F.setDoc(D('avatars',id),{photo:x.photo,at:Date.now()});await F.updateDoc(D('profiles',id),{seen:'ok'})}
+   else await F.updateDoc(D('profiles',id),{photo:X(),seen:'no'});
+  }
+ });
+ await loadPeople();
+}
+$('reqs').addEventListener('click',e=>{const b=e.target.closest('[data-ok],[data-no]');if(b)judge(b.dataset.ok||b.dataset.no,!!b.dataset.ok,b)});
+const dropPhoto=async id=>{await F.deleteDoc(D('avatars',id));await F.updateDoc(D('profiles',id),{photo:X(),seen:'no'})};
+$('userGrid').addEventListener('click',e=>{
+ const d=e.target.closest('[data-drop]'),b=e.target.closest('[data-block]');
+ if(d)sure(d,()=>run(d,null,async()=>{await dropPhoto(d.dataset.drop);await loadPeople()}));
+ if(b)sure(b,()=>run(b,null,async()=>{const id=b.dataset.block,x=profs.find(p=>p.id===id);if(!x.block&&avs[id])await dropPhoto(id);await F.updateDoc(D('profiles',id),{block:!x.block});await loadPeople()}));
+});
+
+/* ---------- Çalışan sayfası ---------- */
+let person='',fromList=false;
+function openPerson(email,list){person=email;fromList=list;drawPerson();if(view==='kisi')render();else go('kisi')}
+function personTop(){
+ const m=staffOf(person);if(!m||!$('pTop'))return;
+ const s=shiftOf(person),a=s&&active(s),nm=m.name||m.email;
+ put($('whoTop'),`${avatar(nm,m.email,avs[uidOf(person)],colorOf(m.email))}<div><h1>${esc(nm)}</h1><p>${esc(noteOf(s))}</p></div>`);
+ put($('pTop'),`<div><p class="small">${esc(m.email)}</p>${tagsOf(m,s)}</div>${a?`<p class="clock" data-tm="${esc(s.id)}"></p>`:''}${can('shifts')&&person!==acct.email?`<button type="button" class="btn" data-hand="${esc(person)}">${T(a?'Vardiyayı bitir':'Vardiyayı başlat')}</button>`:''}`);tick();
+}
+const toggles=(perms,ro,own_)=>PERMS.map(([k,t])=>`<label class="sw"><span><b>${T(t)}</b>${own_&&k in own_?`<small class="own">${T('Bu kişiye özel')}</small>`:''}</span><input type="checkbox" data-perm="${k}"${perms(k)?' checked':''}></label>`).join('');
+function drawPerson(){
+ const m=staffOf(person),j=jobs[person]||{},boss=can('staff');if(!m)return;
+ $('person').innerHTML=`<div class="panel g1 stack" id="pTop"></div>
+ ${can('hours')?`<div class="panel g1 set"><a href="#saatler" id="pHours"><span>${T('Vardiya saatleri')}</span><span>${schedOk(m.sched)?esc(schedTxt(m.sched)):T('Ayarlanmadı')}</span></a></div>`:''}
+ ${boss?`<div class="panel g1 stack"><h2>${T('Sınıfı')}</h2><div class="opts" id="pRoles" role="group">${allRoles().map(x=>`<button type="button" data-v="${esc(x.id)}" aria-pressed="${(roleOf(j)||{id:BASE}).id===x.id}">${esc(x.base?T('Çalışan'):own(x,'name','t'))}</button>`).join('')}</div></div>
+ <form class="panel g1" id="dForm" novalidate><h2>${T('Görev tanımı')}</h2><textarea id="dText" maxlength="1000" rows="4" aria-label="${T('Görev tanımı')}" placeholder="${T('Bu kişinin işi ne?')}">${esc(j.duty||'')}</textarea><p class="err" id="dErr" role="alert"></p><button class="btn" type="submit" id="dBtn">${T('Kaydet')}</button>${j.duty?`<button class="lnk" type="button" id="dTr">${T(j.dutyT?'Çevirilere bak':'Diğer dillere çevir')}</button>`:''}</form>
+ <div class="panel g1 stack"><h2>${T('Yetkileri')}</h2><div id="pPerms">${toggles(k=>has(j,k),null,j.perms||{})}</div>${j.perms&&Object.keys(j.perms).length?`<button class="lnk" type="button" id="pReset">${T('Sınıfının yetkilerine dön')}</button>`:''}<p class="err" id="pErr" role="alert"></p></div>
+ <form class="panel g1" id="mForm" novalidate><label>${T('Ad soyad')}<input id="mName" maxlength="40" autocomplete="off" value="${esc(m.name)}"></label><p class="err" id="mErr" role="alert"></p><button class="btn w" type="submit" id="mBtn">${T('Adı kaydet')}</button><button class="lnk" type="button" id="mRm">${T('Çalışan listesinden çıkar')}</button></form>`:''}`;
+ personTop();
+ if(can('hours'))$('pHours').addEventListener('click',()=>{hourPick=[person]});
+ if(!boss)return;
+ const job=(f,b,o)=>run(b,o,async()=>{await F.setDoc(D('jobs',person),clean({...jobs[person],...f}));await loadPeople();drawPerson()});
+ $('pRoles').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&b.getAttribute('aria-pressed')!=='true')job({role:b.dataset.v},b,$('pErr'))});
+ $('pPerms').addEventListener('change',e=>{const k=e.target.dataset.perm;job({perms:{...j.perms,[k]:e.target.checked}},e.target,$('pErr'))});
+ if($('pReset'))$('pReset').addEventListener('click',()=>job({perms:null},$('pReset'),$('pErr')));
+ if($('dTr'))$('dTr').addEventListener('click',()=>openTr('duty',person,false));
+ $('dForm').addEventListener('submit',e=>{e.preventDefault();const v=$('dText').value.trim();if(v===(j.duty||''))return;job({duty:v||null,dutyT:null},$('dBtn'),$('dErr')).then(()=>{if(v&&(jobs[person]||{}).duty===v)askTr('duty',person)})});
+ $('mForm').addEventListener('submit',e=>{e.preventDefault();run($('mBtn'),$('mErr'),async()=>{const n=$('mName').value.trim();if(!n)throw say('Adını yaz.');await F.updateDoc(D('staff',person),{name:n});await loadPeople();drawPerson()})});
+ $('mRm').addEventListener('click',()=>sure($('mRm'),()=>run($('mRm'),$('mErr'),async()=>{await F.deleteDoc(D('jobs',person));await F.deleteDoc(D('staff',person));await loadPeople();go('calisanlar')})));
+}
+const clean=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null));
+
+/* ---------- Sınıflar ---------- */
+let roleId=BASE;
+$('roleList').addEventListener('click',e=>{const a=e.target.closest('[data-role]');if(a){roleId=a.dataset.role;drawRole()}});
+$('roleForm').addEventListener('submit',e=>{e.preventDefault();run($('roBtn'),$('roErr'),async()=>{
+ const n=$('roName').value.trim();if(!n)throw say('Sınıfa bir ad yaz.');
+ if(allRoles().some(x=>(x.base?T('Çalışan'):x.name).toLocaleLowerCase(loc())===n.toLocaleLowerCase(loc())))throw say('Bu adda bir sınıf var.');
+ const id=rnd(10);await F.setDoc(D('roles',id),{name:n,perms:{},at:Date.now()});$('roleForm').reset();await loadPeople();roleId=id;drawRole();go('sinif');askTr('role',id);
+})});
+function drawRole(){
+ const x=roles.find(y=>y.id===roleId)||roleOf(null),fix=roleId===BASE;
+ $('roleBox').innerHTML=`<h1>${esc(fix?T('Çalışan'):own(x,'name','t'))}</h1>
+ <div class="one g1"><div class="panel g1 stack"><h2>${T('Bu sınıf neler yapabilir?')}</h2><div id="rPerms">${toggles(k=>roleHas(x,k))}</div><p class="err" id="rPErr" role="alert"></p></div>
+ ${fix?'':`<form class="panel g1" id="rnForm" novalidate><label>${T('Sınıfın adı')}<input id="rnName" maxlength="30" autocomplete="off" value="${esc(x.name)}"></label><p class="err" id="rnErr" role="alert"></p><button class="btn w" type="submit" id="rnBtn">${T('Adı kaydet')}</button><button class="lnk" type="button" id="rnTr">${T(x.t?'Çevirilere bak':'Diğer dillere çevir')}</button><button class="lnk" type="button" id="rnDel">${T('Sınıfı sil')}</button></form>`}</div>`;
+ $('rPerms').addEventListener('change',e=>run(e.target,$('rPErr'),async()=>{const y=roles.find(z=>z.id===roleId)||{name:'Çalışan',at:0};const {id,base,...d}=y;await F.setDoc(D('roles',roleId),{...d,perms:{...y.perms,[e.target.dataset.perm]:e.target.checked}});await loadPeople();drawRole()}));
+ if(fix)return;
+ $('rnTr').addEventListener('click',()=>openTr('role',roleId,false));
+ $('rnForm').addEventListener('submit',e=>{e.preventDefault();run($('rnBtn'),$('rnErr'),async()=>{const n=$('rnName').value.trim();if(!n)throw say('Sınıfa bir ad yaz.');if(n===x.name)return;await F.updateDoc(D('roles',roleId),{name:n,t:X()});await loadPeople();drawRole();askTr('role',roleId)})});
+ $('rnDel').addEventListener('click',()=>sure($('rnDel'),()=>run($('rnDel'),$('rnErr'),async()=>{
+  for(const [m,j] of Object.entries(jobs))if(j.role===roleId){const {role,...d}=j;await F.setDoc(D('jobs',m),d)}   /* o sınıftakiler Çalışan'a döner */
+  await F.deleteDoc(D('roles',roleId));await loadPeople();go('siniflar')})));
+}
+
+/* ---------- Vardiya saatleri: tek ve toplu ---------- */
+let hourPick=null;
+function openHours(){
+ const one=hourPick&&staffOf(hourPick[0]),c=one&&schedOk(one.sched)?one.sched:{s:'09:00',e:'18:00',d:[1,2,3,4,5]},pick=hourPick||[];hourPick=null;
+ $('hS').value=c.s;$('hE').value=c.e;$('hErr').textContent=$('hMsg').textContent='';
+ $('hD').innerHTML=DAYS.map(d=>`<button type="button" data-d="${d}" aria-pressed="${c.d.includes(d)}" aria-label="${esc(dayName(d,'long'))}">${esc(dayName(d))}</button>`).join('');
+ $('hP').innerHTML=staff.length?`<label class="sw"><span><b>${T('Herkes')}</b></span><input type="checkbox" id="hAll"></label>`+staff.map(m=>`<label class="sw"><span><b>${esc(m.name||m.email)}</b><small>${schedOk(m.sched)?esc(schedTxt(m.sched)):T('Ayarlanmadı')}</small></span><input type="checkbox" data-m="${esc(m.email)}"${pick.includes(m.email)?' checked':''}></label>`).join(''):`<p>${T('Henüz çalışan eklenmedi.')}</p>`;
+}
+const hourBoxes=()=>[...document.querySelectorAll('#hP [data-m]')];
+$('hD').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$('hP').addEventListener('change',e=>{if(e.target.id==='hAll')hourBoxes().forEach(x=>{x.checked=e.target.checked});else if($('hAll'))$('hAll').checked=hourBoxes().every(x=>x.checked)});
+async function putHours(c){
+ const w=hourBoxes().filter(x=>x.checked).map(x=>x.dataset.m);if(!w.length)throw say('En az bir kişi seç.');
+ for(let i=0;i<w.length;i+=400){const b=F.writeBatch(db);w.slice(i,i+400).forEach(m=>b.update(D('staff',m),{sched:c||X()}));await b.commit()}
+ await loadPeople();hourPick=w.slice(0,1);openHours();hourBoxes().forEach(x=>{x.checked=w.includes(x.dataset.m)});if(staffOf(person))drawPerson();$('hMsg').textContent=T('Kaydedildi. Sen değiştirene kadar aynı kalır.');
+}
+$('hourForm').addEventListener('submit',e=>{e.preventDefault();run($('hBtn'),$('hErr'),async()=>{
+ const s=$('hS').value.slice(0,5),x=$('hE').value.slice(0,5),d=[...document.querySelectorAll('#hD [aria-pressed=true]')].map(b=>+b.dataset.d);
+ if(!s||!x||s===x)throw say('Başlangıç ve bitiş saatini seç.');if(!d.length)throw say('En az bir gün seç.');
+ await putHours({s,e:x,d});
+})});
+$('hDel').addEventListener('click',()=>sure($('hDel'),()=>run($('hDel'),$('hErr'),()=>putHours(null))));
+
+/* ---------- Yöneticinin yazdığı metinlerin çevirisi ----------
+   Çeviriyi iPhone'un kendi çeviri özelliği yapar (iOS 18 ve sonrası). Yönetici bakıp onaylamadan yayınlanmaz. */
+let tr=null,trBack='ayarlar';
+const trItem=()=>tr.kind==='duty'?{text:(jobs[tr.id]||{}).duty||'',map:(jobs[tr.id]||{}).dutyT||{}}:{text:(roles.find(x=>x.id===tr.id)||{}).name||'',map:(roles.find(x=>x.id===tr.id)||{}).t||{}};
+function askTr(kind,id){sheet(`<h2>${T('Diğer dillere çevrilsin mi?')}</h2><p>${T('Çevirileri önce sen görürsün, istersen düzeltirsin.')}</p><button type="button" class="btn" id="tYes">${T('Çevir')}</button><button type="button" class="btn w" data-x>${T('Olduğu gibi bırak')}</button>`,d=>d.querySelector('#tYes').addEventListener('click',()=>{d.close();openTr(kind,id,true)}))}
+function openTr(kind,id,auto){
+ tr={kind,id};trBack=kind==='duty'?'kisi':'sinif';const {text,map}=trItem(),has_=Object.keys(map).length>0;
+ $('trS').textContent=text;$('trErr').textContent=$('trInfo').textContent='';
+ $('trList').innerHTML=LANGS.filter(l=>l[0]!==lang).map(([c,n])=>`<label lang="${c}">${n}<textarea data-t="${c}" rows="${kind==='duty'?3:1}" maxlength="1500" dir="auto">${esc(map[c]||'')}</textarea></label>`).join('');
+ $('trNo').hidden=!has_;go('ceviri');if(auto||!has_)fillTr();
+}
+async function fillTr(){
+ const me_=tr,from=lang,{text}=trItem(),boxes=[...document.querySelectorAll('[data-t]')];let miss=0,done=0;
+ if(!isNative){$('trInfo').textContent=T('Otomatik çeviri iPhone uygulamasında çalışır. Buradan elle yazabilirsin.');return}
+ await new Promise(r=>setTimeout(r,80));                /* sayfa açılsın */
+ for(const b of boxes){
+  if(tr!==me_||view!=='ceviri')return;
+  $('trInfo').textContent=T('Çevriliyor… {0}/{1}',++done,boxes.length);
+  try{const r=await native('translate',{text,from,to:b.dataset.t});if(!b.value)b.value=String(r&&r.text||'')}
+  catch(e){miss++;if(e&&e.code==='old'){$('trInfo').textContent=T('Otomatik çeviri için iOS 18 gerekir. Elle yazabilirsin.');return}}
+ }
+ if(tr===me_)$('trInfo').textContent=miss?T('{0} dil çevrilemedi. Boş kalanları elle yazabilirsin.',miss):T('Çeviriler hazır. Kontrol edip onayla.');
+}
+async function saveTr(map){
+ const m=map&&Object.keys(map).length?{...map,[lang]:trItem().text}:null;
+ if(tr.kind==='duty')await F.setDoc(D('jobs',tr.id),clean({...jobs[tr.id],dutyT:m}));else await F.updateDoc(D('roles',tr.id),{t:m||X()});
+ await loadPeople();if(tr.kind==='duty')drawPerson();else drawRole();const b=trBack;tr=null;go(b);
+}
+$('trForm').addEventListener('submit',e=>{e.preventDefault();run($('trOk'),$('trErr'),()=>saveTr(Object.fromEntries([...document.querySelectorAll('[data-t]')].map(b=>[b.dataset.t,b.value.trim()]).filter(x=>x[1]))))});
+$('trNo').addEventListener('click',()=>sure($('trNo'),()=>run($('trNo'),$('trErr'),()=>saveTr(null))));
 
 /* ---------- Giriş ve kayıt ---------- */
 function mode(login){$('logForm').hidden=!login;$('regForm').hidden=login;$('tabLog').setAttribute('aria-pressed',login);$('tabReg').setAttribute('aria-pressed',!login)}
 $('tabLog').addEventListener('click',()=>mode(true));$('tabReg').addEventListener('click',()=>mode(false));
-function clearForms(){['logForm','regForm'].forEach(f=>$(f).reset());document.querySelectorAll('#v-hesap .err').forEach(x=>{x.textContent=''});$('verMsg').textContent='';$('delBox').hidden=true;$('delPass').value=''}
-function entered(){clearForms();store.set('vcs-last-id',acct.email);renderWorks();render();if(isAdmin())loadPeople();poll();kiosk(true);go(isKiosk()?'qr':isAdmin()?'ana':onStaff()?'vardiya':verified()?'eserler':'hesap')}
-function signedOut(){acct=uid=mine=half=null;qrAt=0;qrCode='';$('qrBox').innerHTML='';isStaff=pendingApple=false;staff=[];profs=[];shifts=[];adminErr=netErr='';clearForms();$('lUser').value=store.get('vcs-last-id','')||'';mode(true);render()}
+function clearForms(){['logForm','regForm'].forEach(f=>$(f).reset());document.querySelectorAll('#v-hesap .err').forEach(x=>{x.textContent=''});$('verMsg').textContent=$('nMsg').textContent='';human(false);$('delBox').hidden=true;$('delPass').value=''}
+function entered(){clearForms();store.set('vcs-last-id',acct.email);$('nName').value=acct.name;renderWorks();render();people();poll();kiosk(true);go(isKiosk()?'qr':isAdmin()?'ana':onStaff()?(can('shift')?'vardiya':tabsNow()[0]):verified()?'eserler':'hesap')}
+const people=()=>{if(seesTeam()||can('photos')||can('users'))return loadPeople()};
+function signedOut(){acct=uid=mine=half=null;qrAt=0;qrCode='';$('qrBox').innerHTML='';isStaff=pendingApple=false;me=myJob=null;meAt=0;person='';['person','roleBox','hP','trList','team','reqs','staffList','roleList','userGrid','whoTop'].forEach(k=>{$(k).innerHTML='';delete $(k)._h});staff=[];jobs={};roles=[];profs=[];avs={};shifts=[];adminErr=netErr='';clearForms();$('lUser').value=store.get('vcs-last-id','')||'';mode(true);render()}
 /* Bir giriş işlemi: bu sırada onAuthStateChanged araya girmesin */
 async function during(fn){flow=true;try{return await fn()}finally{flow=false}}
 async function opened(u,name){
- if(await loadAccount(u))entered();
+ if(await loadAccount(u)){if(await expired(u)){signedOut();throw say('E-postası 7 gün içinde doğrulanmadığı için bu hesap silindi. Yeniden hesap oluşturabilirsin.')}entered()}
  else{half=u;$('rName').value=name||'';render();go('hesap');scrollTop()}
 }
+/* 7 gün içinde doğrulanmayan hesabı sil. 1.3 öncesi hesaplarda süre, bu sürümle ilk açılışta başlar. */
+async function expired(u){
+ if(u.emailVerified)return false;
+ const k='vcs-ver-'+u.uid,seen=store.get(k,0)||Date.now();store.set(k,seen);
+ const made=Date.parse(u.metadata&&u.metadata.creationTime||'')||seen;
+ if(Date.now()-Math.max(made,seen)<7*864e5)return false;
+ try{const b=F.writeBatch(db);b.delete(D('usernames',acct.username));b.delete(D('profiles',u.uid));b.delete(D('users',u.uid));await b.commit()}catch(e){}
+ try{await F.deleteUser(u)}catch(e){try{await F.signOut(auth)}catch(_){}}
+ store.set(cacheKey(),null);store.set(k,null);return true;
+}
+/* Gerçek kişi kontrolü: 2 saniye basılı tut */
+let isHuman=false,humT=0;
+function human(on){isHuman=on;clearTimeout(humT);const b=$('hum');b.classList.remove('run');b.setAttribute('aria-pressed',on);$('humT').textContent=T(on?'Teşekkürler, gerçek kişisin':'Gerçek kişi olduğunu göstermek için basılı tut')}
+const humDown=e=>{if(isHuman||!e.isTrusted||(e.type==='keydown'&&((e.key!==' '&&e.key!=='Enter')||e.repeat)))return;e.preventDefault();$('hum').classList.add('run');clearTimeout(humT);humT=setTimeout(()=>{human(true);$('rErr').textContent=''},2000)};
+const humUp=()=>{if(!isHuman)human(false)};
+['pointerdown','keydown'].forEach(k=>$('hum').addEventListener(k,humDown));['pointerup','pointerleave','pointercancel','keyup','blur'].forEach(k=>$('hum').addEventListener(k,humUp));
+$('hum').addEventListener('contextmenu',e=>e.preventDefault());
 async function appleSheet(){
  let r;try{r=await (isNative?native('apple'):appleWeb())}catch(e){throw e&&e.code==='canceled'?{say:''}:say('Bir sorun oldu. Biraz sonra tekrar dene.')}
  return {cred:F.appleCredential(r.token,r.nonce),name:r.name||'',code:r.code||''};
@@ -473,6 +666,7 @@ $('regForm').addEventListener('submit',e=>{e.preventDefault();run($('regBtn'),$(
  if(ageOf(b)<MIN_AGE)throw say('Hesap açmak için en az {0} yaşında olmalısın. Eserleri hesapsız görebilirsin.',MIN_AGE);
  if(!half&&!mailOk(mail))throw say('Geçerli bir e-posta yaz.');
  if(!half&&pass.length<8)throw say('Şifre en az 8 karakter olmalı.');
+ if(!isHuman)throw say('Önce gerçek kişi olduğunu göster: düğmeyi 2 saniye basılı tut.');
  if(!$('rOk').checked)throw say('Hesap oluşturmak için kullanım koşullarını ve gizlilik metnini kabul etmelisin.');
  const taken=say('Bu kullanıcı adı başka biri tarafından kullanılıyor. Başka bir ad seç.');
  if((await F.getDoc(D('usernames',user))).exists())throw taken;
@@ -501,7 +695,7 @@ async function recheck(){
  const u=auth.currentUser;if(!u||!acct)return false;
  if(!u.emailVerified)await u.reload();
  if(!verified())return false;
- await auth.currentUser.getIdToken(true);await checkStaff();keep();render();if(isAdmin())loadPeople();poll();return true;
+ await auth.currentUser.getIdToken(true);await checkStaff();keep();render();people();poll();return true;
 }
 $('verCheck').addEventListener('click',()=>run($('verCheck'),$('verMsg'),async()=>{if(!await recheck())throw say('E-posta henüz doğrulanmamış görünüyor. E-postadaki bağlantıya dokunduktan sonra tekrar dene.')}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!verified())recheck().catch(()=>{});poll()}});
@@ -517,7 +711,8 @@ $('delYes').addEventListener('click',()=>run($('delYes'),$('delErr'),()=>during(
  }else{const a=await appleSheet();await F.reauthenticateWithCredential(u,a.cred);code=a.code}
  if(code)await revokeApple(u,code);
  /* yeni kurallar yayında değilse bu ikisi reddedilebilir, silmeyi durdurmasın */
- await F.deleteDoc(D('shifts',u.uid)).catch(()=>{});
+ await F.deleteDoc(D('shifts',u.uid)).catch(()=>{});await F.deleteDoc(D('avatars',u.uid)).catch(()=>{});
+ if(onStaff())await F.deleteDoc(D('jobs',acct.email)).catch(()=>{});
  if(onStaff())await F.deleteDoc(D('staff',acct.email)).catch(()=>{});
  const b=F.writeBatch(db);b.delete(D('usernames',acct.username));b.delete(D('profiles',u.uid));b.delete(D('users',u.uid));await b.commit();
  await F.deleteUser(u);
@@ -538,14 +733,22 @@ function pickPhoto(file){
   const s=Math.min(img.naturalWidth,img.naturalHeight);
   c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,S,S);URL.revokeObjectURL(url);
   const data=c.toDataURL('image/jpeg',.82);
-  try{await F.setDoc(D('profiles',uid),{username:acct.username,photo:data})}catch(e){return err(T('Fotoğraf kaydedilemedi.')+' '+fbErr(e))}
-  acct.photo=data;keep();render();
+  try{
+   await F.setDoc(D('profiles',uid),{username:acct.username,photo:data});acct.sent=data;acct.seen='';
+   if(isAdmin()){await F.setDoc(D('avatars',uid),{photo:data,at:Date.now()});await F.updateDoc(D('profiles',uid),{seen:'ok'});acct.photo=data;acct.seen='ok'}
+  }catch(e){return err(T('Fotoğraf kaydedilemedi.')+' '+fbErr(e))}
+  keep();render();people();
  };
  img.onerror=()=>{URL.revokeObjectURL(url);err(T('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.'))};
  img.src=url;
 }
 ['phGal','phCam'].forEach(id=>$(id).addEventListener('change',e=>{pickPhoto(e.target.files[0]);e.target.value=''}));
-$('phDel').addEventListener('click',()=>run($('phDel'),$('phErr'),async()=>{await F.setDoc(D('profiles',uid),{username:acct.username});delete acct.photo;keep();render()}));
+$('phDel').addEventListener('click',()=>run($('phDel'),$('phErr'),async()=>{if(acct.sent)await F.updateDoc(D('profiles',uid),{photo:X(),seen:X()});await F.deleteDoc(D('avatars',uid));delete acct.photo;acct.sent=acct.seen='';keep();render()}));
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();$('nMsg').textContent='';run($('nBtn'),$('nErr'),async()=>{
+ const n=$('nName').value.trim().replace(/\s+/g,' ');if(!n)throw say('Adını yaz.');
+ await F.updateDoc(D('users',uid),{name:n});if(onStaff()){await F.updateDoc(D('staff',acct.email),{name:n,uid});me={...me,name:n}}
+ acct.name=n;keep();render();$('nMsg').textContent=T('Kaydedildi.');
+})});
 
 /* ---------- Yönetim ---------- */
 $('staffForm').addEventListener('submit',e=>{e.preventDefault();run($('sBtn'),$('sErr'),async()=>{
@@ -553,9 +756,8 @@ $('staffForm').addEventListener('submit',e=>{e.preventDefault();run($('sBtn'),$(
  if(!n)throw say('Adını yaz.');
  if(!mailOk(v))throw say('Geçerli bir e-posta yaz.');
  if(staff.some(x=>x.email===v))throw say('Bu e-posta zaten listede.');
- await F.setDoc(D('staff',v),{name:n,added:Date.now()});$('staffForm').reset();await loadPeople();
+ await F.deleteDoc(D('jobs',v));await F.setDoc(D('staff',v),{name:n,added:Date.now()});$('staffForm').reset();await loadPeople();openPerson(v,true);
 })});
-$('staffList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)sure(b,()=>run(b,$('sErr'),async()=>{await F.deleteDoc(D('staff',b.dataset.rm));await loadPeople()}))});
 function renderLinks(){$('kErr').textContent=$('kMsg').textContent='';$('linkList').innerHTML=WORKS.filter(w=>w.id!=='vcs').map(w=>`<label for="k-${w.id}">${esc(w.name)}<input id="k-${w.id}" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://apps.apple.com/…" value="${esc(urlOf(w))}"></label>`).join('')}
 $('linkForm').addEventListener('submit',e=>{e.preventDefault();$('kMsg').textContent='';run($('kBtn'),$('kErr'),async()=>{
  const n={};
@@ -567,7 +769,7 @@ $('linkForm').addEventListener('submit',e=>{e.preventDefault();$('kMsg').textCon
 const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v)});
 seg('themeSeg',v=>{store.set('vcs-look',v);applyLook()});
 seg('sizeSeg',v=>{store.set('vcs-size',v);applyLook()});
-seg('langSeg',v=>{if(v===lang)return;lang=v;store.set('vcs-lang',v);document.querySelectorAll('.err,#verMsg,#kMsg').forEach(x=>{x.textContent=''});applyLang();renderWorks();render()});
+$('langList').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===lang)return;lang=b.dataset.lang;store.set('vcs-lang',lang);document.querySelectorAll('.err,#verMsg,#kMsg,#nMsg,#hMsg').forEach(x=>{x.textContent=''});applyLang();human(isHuman);renderWorks();render()});
 
 /* ---------- Gezinme ---------- */
 const scrollTop=()=>{$('scr').scrollTop=0};
@@ -575,14 +777,16 @@ function go(v){if(location.hash==='#'+v)route();else location.hash=v}
 function route(){
  if(takeScan()){useScan();return}
  let v=location.hash.slice(1);const ok=isKiosk()?['qr']:tabsNow().concat(SUB);
- if(!ok.includes(v)||(['calisanlar','kullanicilar','baglantilar'].includes(v)&&!isAdmin()))v=tabsNow()[0];
+ if(!ok.includes(v)||!allowed(v))v=tabsNow()[0];
  if(v!==view){
   if(['kosullar','gizlilik'].includes(v))backTo=['hesap'].includes(view)?view:'ayarlar';
-  else if(SUB.includes(v))backTo='ayarlar';
+  else if(SUB.includes(v))backTo=UP[v]?UP[v]():'ayarlar';
   view=v;scrollTop();
   if(v==='baglantilar')renderLinks();
-  if(v==='kullanicilar'||v==='calisanlar')loadPeople();
-  if(v==='vardiya'||v==='ana'||v==='onaylar')poll();
+  if(['kullanicilar','calisanlar','siniflar','onaylar'].includes(v))loadPeople();
+  if(v==='saatler')openHours();
+  if(v==='hesap'&&acct)$('nName').value=acct.name;
+  if(v==='vardiya'||v==='ana')poll();
  }
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  render();
@@ -593,7 +797,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 /* ---------- Açılış ---------- */
 $('setVer').textContent=APP_VERSION;if(!matchMedia('(pointer:coarse)').matches)document.querySelector('[for=phCam]').hidden=true;
 applyLang();applyLook();renderWorks();mode(true);$('lUser').value=store.get('vcs-last-id','')||'';
-takeScan();if(!['ayarlar','hesap','kosullar','gizlilik'].includes(location.hash.slice(1)))history.replaceState(null,'','#eserler');route();loadLinks();
+takeScan();if(!['ayarlar','hesap','kosullar','gizlilik','dil'].includes(location.hash.slice(1)))history.replaceState(null,'','#eserler');route();loadLinks();
 if(!INTRO_MS)$('intro').remove();else setTimeout(()=>{const i=$('intro');i.classList.add('out');setTimeout(()=>{i.remove();applyLook()},460)},INTRO_MS);
 
 let first=true;
@@ -604,7 +808,8 @@ F.onAuthStateChanged(auth,async u=>{
   if(uid!==u.uid&&!(half&&half.uid===u.uid)){try{ok=await loadAccount(u)}catch(e){}}
   if(flow)return;
   if(ok===false&&!acct&&!half){half=u;$('rName').value=u.displayName||''}
-  if(ok){if(isAdmin())loadPeople();poll();if(first&&view==='eserler'&&isAdmin())go('ana')}
+  if(ok&&await expired(u)){signedOut();first=false;return}
+  if(ok){people();poll();$('nName').value=acct.name;if(first&&view==='eserler'&&isAdmin())go('ana')}
  }else if(acct||half)signedOut();
  first=false;route();kiosk();useScan();
 });
